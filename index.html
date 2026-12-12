@@ -11,8 +11,6 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#dfe9ee;font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;color:var(--ink);-webkit-tap-highlight-color:transparent}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.band,.panel::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect width='20' height='10' fill='%232a201a'/%3E%3Cpath d='M10 0L20 5L10 10L0 5Z' fill='%239b2c2c'/%3E%3Cpath d='M10 3L14 5L10 7L6 5Z' fill='%23f3ead8'/%3E%3C/svg%3E") repeat-x;background-size:20px 10px}
-.band{position:fixed;left:0;right:0;top:0;height:10px;z-index:5}
 header{position:fixed;top:18px;left:18px;right:18px;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .title,.count{background:rgba(251,246,236,.93);border:1px solid var(--line);border-radius:14px;pointer-events:auto}
 .title{padding:12px 18px}.title h1{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:.04em}.title h1 span{color:var(--red)}
@@ -33,8 +31,11 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .pill{display:inline-block;border-radius:8px;padding:1px 10px;font-size:.85rem;background:var(--paper2);color:var(--ink2)}
 .pill.mine{background:#f6e2c2;color:#7a4b12}
 .lab{font-size:.85rem;color:var(--ink2);margin:12px 0 2px}
-.card .wish{font-size:1.25rem;line-height:1.6;margin:0}
-.card .habit{font-size:1.05rem;line-height:1.6;margin:0}
+.wbox{background:#fff;border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:14px;padding:12px 16px;margin-top:12px}
+.wbox .lab{margin:0 0 2px;font-weight:500;color:#8a6a2e}
+.wbox .wish{font-size:1.45rem;font-weight:700;line-height:1.5;margin:0 0 10px;color:var(--ink)}
+.wbox .habit{font-size:1.2rem;font-weight:500;line-height:1.5;margin:0;color:var(--green)}
+.tip{font-size:.92rem;color:#7a4b12;background:#fdf3dc;border-radius:10px;padding:8px 12px;margin-top:10px}
 .meta{font-size:.88rem;color:var(--ink2);margin-top:10px;line-height:1.7}
 .help{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
 .phr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -46,8 +47,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .logs li span{color:var(--ink2);margin-right:6px}
 .x{position:absolute;right:10px;top:8px;min-height:40px;padding:6px 12px;font-size:1.2rem;background:transparent;border:none;color:var(--ink2);z-index:2}
 .mask{position:fixed;inset:0;z-index:10;background:rgba(42,32,26,.38);display:none;align-items:center;justify-content:center;padding:14px}
-.panel{position:relative;background:var(--paper);border-radius:20px;width:min(580px,100%);max-height:calc(100% - 20px);overflow:auto;padding:30px 24px 20px}
-.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:10px}
+.panel{position:relative;background:var(--paper);border-radius:20px;width:min(580px,100%);max-height:calc(100% - 20px);overflow:auto;padding:24px 24px 20px}
 .panel h2{margin:0 0 4px;font-size:1.35rem}
 .steps{display:flex;gap:6px;margin:8px 0 16px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--paper2)}.steps i.on{background:var(--gold)}
 .hint{font-size:.92rem;color:var(--ink2);line-height:1.7;margin:4px 0 12px}
@@ -102,7 +102,6 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 </style>
 </head>
 <body>
-<div class="band"></div>
 <canvas id="scene"></canvas>
 <div class="loading" id="loading">小米田整地中…</div>
 
@@ -121,10 +120,8 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 <div class="card" id="card">
   <button class="x" id="cardX" aria-label="關閉">×</button>
   <div class="no"><b id="cNo">trakis 01</b><span class="pill" id="cStage">小苗</span><span class="pill mine" id="cMine" style="display:none">我的小米</span></div>
-  <div class="lab">我想成為</div>
-  <p class="wish" id="cWish"></p>
-  <div class="lab">我要培養的習慣</div>
-  <p class="habit" id="cHabit"></p>
+  <div class="wbox"><div class="lab">我想成為</div><p class="wish" id="cWish"></p>
+  <div class="lab">我要培養的習慣</div><p class="habit" id="cHabit"></p></div>
   <div class="meta" id="cMeta"></div>
   <div id="cLogs"></div>
   <div class="help" id="cHelp" style="display:none"></div>
@@ -208,8 +205,8 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
     <h2 id="meNo">我的小米</h2>
     <div class="stages" id="meStages"></div>
     <div class="hint" id="meNext" style="margin:0"></div>
-    <div class="lab">我想成為</div><div id="meWish" style="font-size:1.1rem;line-height:1.6"></div>
-    <div class="lab">我要培養的習慣</div><div id="meHabit" style="line-height:1.6"></div>
+    <div class="wbox"><div class="lab">我想成為</div><p class="wish" id="meWish"></p>
+    <div class="lab">我要培養的習慣</div><p class="habit" id="meHabit"></p></div>
     <div class="status" id="meStatus"></div>
     <div id="meCheer"></div>
     <div class="acts">
@@ -398,14 +395,14 @@ function colorFaces(geo, pick) {
     v.set(p.getX(i), p.getY(i), p.getZ(i));
     const n = 1 + 0.05 * Math.sin(v.x * 9 + v.z * 5) + 0.04 * Math.sin(v.y * 13 + v.x * 4) + 0.03 * Math.sin(v.z * 23 + v.y * 17) + (hash(Math.round(v.x * 60) * 3 + Math.round(v.y * 60) * 7 + Math.round(v.z * 60)) - 0.5) * 0.045;
     v.multiplyScalar(n);
-    if (v.y > 0) { const k = 1 - v.y * 0.42; v.x *= k; v.z *= k; v.x -= v.y * 0.32; }
+    if (v.y > 0) { const k = 1 - v.y * 0.45; v.x *= k; v.z *= k; }
     p.setXYZ(i, v.x, v.y, v.z);
   }
   const fg = ['#4c7a33', '#5d8a3c', '#3f6b2c', '#6f9a45', '#56823a'].map(c => new THREE.Color(c));
   const cliff = new THREE.Color('#9a9585');
   const geo = colorFaces(g, (x, y, z, f) => (y > 0.25 && y < 0.75 && x > 0.1 && hash(f + 3) > 0.94) ? cliff : fg[Math.floor(hash(f * 1.3) * 5)]);
   const m = new THREE.Mesh(geo, vcol);
-  m.scale.set(66, 62, 36); m.position.set(-46, -6, -128);
+  m.scale.set(52, 62, 34); m.position.set(-30, -6, -128);
   scene.add(m);
 }
 
@@ -553,17 +550,11 @@ function plantGeometry(stage, seed) {
   }
   const merged = mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g)); merged.computeVertexNormals(); return merged;
 }
-function weedGeometry(n, seed) {
-  const parts = [];
-  for (let w = 0; w < n; w++) {
-    const a = seed * 2.1 + w * 2.4, r = 0.55 + hash(seed + w) * 0.35, cx = Math.cos(a) * r, cz = Math.sin(a) * r;
-    for (let i = 0; i < 5; i++) { const g = leaf(0.32 + hash(w * 9 + i) * 0.12, 0.09, 0.35, 0.2, i * 1.3 + w, 0, hash(i), '#5b7f2a', '#a7b84a'); g.translate(cx, 0, cz); parts.push(g); }
-  }
-  const m = mergeGeometries(parts); m.computeVertexNormals(); return m;
-}
 const geoCache = {};
 function geoFor(stage, variant) { const k = stage + '_' + variant; return geoCache[k] || (geoCache[k] = plantGeometry(stage, variant * 1.7 + 0.3)); }
-function weedGeoFor(n, variant) { const k = 'w' + n + '_' + variant; return geoCache[k] || (geoCache[k] = weedGeometry(n, variant + 1)); }
+function clumpGeo(v) { const k = 'c' + v; if (!geoCache[k]) { const parts = []; for (let i = 0; i < 6; i++) parts.push(leaf(0.34 + hash(v * 9 + i) * 0.14, 0.1, 0.38, 0.22, i * 1.1 + v, 0, hash(i + v), '#5b7f2a', '#a7b84a')); geoCache[k] = mergeGeometries(parts); geoCache[k].computeVertexNormals(); } return geoCache[k]; }
+const weedHitGeo = new THREE.SphereGeometry(0.42, 6, 4);
+const weedHits = [];
 
 const plantsGroup = new THREE.Group(); scene.add(plantsGroup);
 const hitGroup = new THREE.Group(); scene.add(hitGroup);
@@ -594,11 +585,31 @@ function updatePlant(rec, d) {
 function updateWeeds(rec) {
   const n = weedsOf(rec.data);
   if (n === rec.weedN) return;
-  if (rec.weeds) { rec.holder.remove(rec.weeds); rec.weeds = null; }
-  if (n > 0) { rec.weeds = new THREE.Mesh(weedGeoFor(n, rec.data.seq % 5), plantMat); rec.weeds.scale.setScalar(1.6); rec.holder.add(rec.weeds); }
+  clearWeeds(rec);
+  if (n > 0) {
+    rec.weeds = new THREE.Group(); rec.weeds.scale.setScalar(1.6); rec.holder.add(rec.weeds);
+    const seed = rec.data.seq % 5 + 1;
+    for (let w = 0; w < n; w++) {
+      const a = seed * 2.1 + w * 2.4, r = 0.6 + hash(seed + w) * 0.3;
+      const c = new THREE.Mesh(clumpGeo((rec.data.seq + w) % 4), plantMat); c.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      const h = new THREE.Mesh(weedHitGeo, hitMat); h.position.y = 0.15; h.userData = { seq: rec.data.seq, clump: c }; c.add(h); weedHits.push(h);
+      rec.weeds.add(c);
+    }
+  }
   rec.weedN = n;
 }
-function removePlant(seq) { const p = plants.get(seq); if (!p) return; plantsGroup.remove(p.holder); hitGroup.remove(p.hit); plants.delete(seq); }
+function clearWeeds(rec) {
+  if (!rec.weeds) return;
+  rec.weeds.children.forEach(c => c.children.forEach(h => { const i = weedHits.indexOf(h); if (i >= 0) weedHits.splice(i, 1); }));
+  rec.holder.remove(rec.weeds); rec.weeds = null;
+}
+const pulling = [];
+function pullClump(rec, clump) {
+  clump.children.forEach(h => { const i = weedHits.indexOf(h); if (i >= 0) weedHits.splice(i, 1); });
+  const wp = new THREE.Vector3(); clump.getWorldPosition(wp); burst(wp, weedBitMat);
+  pulling.push({ clump, rec, t: 0 }); rec.weedN = Math.max(0, rec.weedN - 1);
+}
+function removePlant(seq) { const p = plants.get(seq); if (!p) return; clearWeeds(p); plantsGroup.remove(p.holder); hitGroup.remove(p.hit); plants.delete(seq); }
 
 const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.05, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.9 }));
 ring.visible = false; scene.add(ring);
@@ -620,7 +631,12 @@ let fly = null;
 function flyTo(target, dist = 13) {
   const dir = camera.position.clone().sub(controls.target).normalize();
   if (dir.y < 0.45) { dir.y = 0.45; dir.normalize(); }
-  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: target.clone().add(new THREE.Vector3(0, -2.6, 0)), p1: target.clone().add(new THREE.Vector3(0, 0.8, 0)).add(dir.multiplyScalar(dist)) };
+  const p1 = target.clone().add(new THREE.Vector3(0, 0.8, 0)).add(dir.multiplyScalar(dist));
+  const base = target.clone().add(new THREE.Vector3(0, 0.6, 0));
+  const fwd = base.clone().sub(p1).normalize();
+  const upv = new THREE.Vector3(0, 1, 0).sub(fwd.clone().multiplyScalar(fwd.y)).normalize();
+  const k = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.2;
+  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: base.sub(upv.multiplyScalar(k)), p1 };
 }
 function overview() {
   const n = builtStrips, cz = (stripZ(0) + stripZ(n - 1)) / 2 - 4;
@@ -637,6 +653,8 @@ canvas.addEventListener('pointerup', e => {
   if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
   if (moved > 8) return;
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const wh = ray.intersectObjects(weedHits)[0];
+  if (wh) return tapWeed(wh.object.userData.seq, wh.object.userData.clump);
   const hit = ray.intersectObjects(hitGroup.children)[0];
   if (hit) select(hit.object.userData.seq, false); else closeCard();
 });
@@ -644,6 +662,7 @@ canvas.addEventListener('pointerup', e => {
 let selected = null, field = null, me = null;
 function select(seq, doFly = true) {
   const p = plants.get(seq); if (!p) return false;
+  if (grab && grab.seq !== seq) grab = null;
   selected = seq; renderCard();
   $('card').style.display = 'block';
   ring.position.set(p.holder.position.x, p.holder.position.y + 0.05, p.holder.position.z); ring.visible = true;
@@ -660,20 +679,39 @@ function renderCard() {
   $('cWish').textContent = d.wish; $('cHabit').textContent = d.habit;
   $('cMeta').textContent = `${fmt(d.planted_at)}種下・照顧了 ${d.tend_count} 次` + (w ? `・旁邊長了 ${w} 株雜草` : '');
   const h = $('cHelp');
-  if (!w || mine) { h.style.display = 'none'; return; }
+  if (!w) { h.style.display = 'none'; return; }
   h.style.display = 'block';
-  if (!me) { h.innerHTML = '<div class="hint" style="margin:0">登入後，可以幫這株小米拔草，並留一句鼓勵。</div>'; return; }
-  h.innerHTML = '<div style="font-weight:500">幫忙拔一株草，選一句話送給它的主人：</div><div class="phr">' + PHRASES.map((t, i) => `<button data-ph="${i}">${t}</button>`).join('') + '</div><div class="err" id="eH"></div>';
+  if (grab && grab.seq === selected) {
+    h.innerHTML = '<div style="font-weight:700;color:var(--green)">你抓住了一株雜草！</div><div class="hint" style="margin:2px 0 0">選一句話送給小米的主人，就能把它拔起來：</div><div class="phr">' +
+      PHRASES.map((t, i) => `<button data-ph="${i}">${t}</button>`).join('') + '</div><div class="err" id="eH"></div>';
+    return;
+  }
+  if (mine) h.innerHTML = `<div class="tip">${me.canTend ? '點小米旁邊的雜草，開始除草。' : `下次可以除草：${fmt(me.can_tend_at)} 之後。`}</div>`;
+  else if (!me) h.innerHTML = '<div class="tip">登入後，點小米旁邊的雜草，就能幫忙拔草、留一句鼓勵。</div>';
+  else h.innerHTML = '<div class="tip">點小米旁邊的雜草，幫它拔起來。</div>';
+}
+let grab = null;
+function tapWeed(seq, clump) {
+  const rec = plants.get(seq); if (!rec) return;
+  if (selected !== seq) select(seq, false);
+  if (!me) { toast('登入後才能幫忙拔草'); return; }
+  if (me.seq === seq) {
+    if (!me.canTend) { toast(`下次可以除草：${fmt(me.can_tend_at)} 之後`); return; }
+    $('btnTend').click(); return;
+  }
+  grab = { seq, clump, t0: performance.now() };
+  renderCard();
 }
 $('cHelp').addEventListener('click', async e => {
   const b = e.target.closest('button[data-ph]'); if (!b || !me) return;
-  const seq = selected; b.disabled = true;
+  if (!grab) return;
+  const seq = grab.seq, clump = grab.clump; b.disabled = true;
   try {
     const r = await rpc('mf_help', { p_token: me.token, p_seq: seq, p_phrase: +b.dataset.ph });
-    if (!r.ok) { $('eH').textContent = ERR[r.error] || ERR.net; b.disabled = false; return; }
+    if (!r.ok) { $('eH').textContent = ERR[r.error] || ERR.net; grab = null; return; }
     const p = plants.get(seq); p.data.helped = (p.data.helped || 0) + 1;
-    burst(p.holder.position, weedBitMat); updateWeeds(p); renderCard();
-    toast(`你幫 ${account(seq)} 拔了一株草`);
+    grab = null; pullClump(p, clump); renderCard();
+    toast(`你幫 ${account(seq)} 拔起了一株草`);
   } catch (err) { $('eH').textContent = ERR.net; b.disabled = false; }
 });
 async function loadPublicLogs(seq) {
@@ -688,7 +726,7 @@ function logLine(l) {
   if (l.kind === 'comb') return `<li><span>${fmt(l.at)}</span>梳苗${l.note ? '：' + esc(l.note) : ''}</li>`;
   return `<li><span>${fmt(l.at)}</span>除草・${LEVELS[l.level] || ''}${l.obstacle ? '・雜草：' + esc(l.obstacle) : ''}${l.note ? '<br>「' + esc(l.note) + '」' : ''}</li>`;
 }
-function closeCard() { selected = null; $('card').style.display = 'none'; ring.visible = false; }
+function closeCard() { grab = null; selected = null; $('card').style.display = 'none'; ring.visible = false; }
 $('cardX').onclick = closeCard;
 
 /* ===== 資料 ===== */
@@ -881,7 +919,8 @@ $('bGo').onclick = async () => {
 };
 async function afterCare(msg) {
   const rec = plants.get(me.seq);
-  if (rec) burst(rec.holder.position, weedBitMat);
+  if (rec && rec.weeds) [...rec.weeds.children].forEach((c, i) => setTimeout(() => pullClump(rec, c), i * 180));
+  await new Promise(r => setTimeout(r, rec && rec.weeds ? 700 : 0));
   await load(false); await refreshMe();
   toast(msg); select(me.seq);
 }
@@ -904,12 +943,18 @@ function frame() {
   for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i]; b.userData.t += dt; b.userData.v.y -= 9 * dt; b.position.addScaledVector(b.userData.v, dt); if (b.userData.t > 0.9) { scene.remove(b); bursts.splice(i, 1); } }
   if (mark.visible) { const p = plants.get(me && me.seq); if (p) { const h = [1.4, 2.2, 3.4, 4.3, 4.4][p.stage]; mark.position.set(p.holder.position.x, h + Math.sin(t * 2) * 0.15, p.holder.position.z); mark.rotation.y += dt * 1.5; } }
   if (ring.visible) ring.material.opacity = 0.6 + Math.sin(t * 3) * 0.3;
+  if (grab && grab.clump) { grab.clump.rotation.z = Math.sin(t * 25) * 0.18; grab.clump.position.y = 0.05 + Math.abs(Math.sin(t * 12)) * 0.05; }
+  for (let i = pulling.length - 1; i >= 0; i--) {
+    const pl = pulling[i]; pl.t += dt;
+    const k = pl.t / 0.7; pl.clump.position.y = k * k * 1.6; pl.clump.rotation.z = k * 2.5; pl.clump.scale.setScalar(Math.max(0.01, 1 - k * 0.8));
+    if (k >= 1) { if (pl.clump.parent) pl.clump.parent.remove(pl.clump); pulling.splice(i, 1); }
+  }
   clouds.forEach((c, i) => { c.position.x += dt * (0.6 + i * 0.1); if (c.position.x > 260) c.position.x = -260; });
   if (fly) { fly.t = Math.min(1, fly.t + dt / 1.2); const e = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - Math.pow(-2 * fly.t + 2, 3) / 2; camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.t >= 1) fly = null; }
   const n = Math.max(builtStrips, 3);
   controls.target.x = THREE.MathUtils.clamp(controls.target.x, -20, 20);
   controls.target.z = THREE.MathUtils.clamp(controls.target.z, FIELD_Z0 - 12, stripZ(n - 1) + 6);
-  controls.target.y = THREE.MathUtils.clamp(controls.target.y, -1, 6);
+  controls.target.y = THREE.MathUtils.clamp(controls.target.y, -8, 6);
   controls.update(); renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -920,7 +965,9 @@ function frame() {
   await refreshMe();
   setInterval(() => { if (!document.hidden) load(false); }, 30000);
 })();
-window.__mf = { plants, select, plotPos, scene, camera, controls, renderer, get me() { return me; } };
+window.__mf = { plants, select, plotPos, scene, camera, controls, renderer, weedHits, get me() { return me; },
+  pick(x, y) { ptr.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); const v = new THREE.Vector3(); weedHits.length && weedHits[0].getWorldPosition(v); return { d0: weedHits.length ? ray.ray.distanceToPoint(v) : -1, o: ray.ray.origin.toArray().map(n=>+n.toFixed(2)), cam: camera.position.toArray().map(n=>+n.toFixed(2)), weeds: ray.intersectObjects(weedHits).length, plants: ray.intersectObjects(hitGroup.children).map(h => h.object.userData.seq) }; },
+  weedScreen(i) { const v = new THREE.Vector3(); weedHits[i].getWorldPosition(v); v.project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, seq: weedHits[i].userData.seq }; } };
 </script>
 </body>
 </html>
