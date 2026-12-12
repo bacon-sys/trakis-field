@@ -52,6 +52,20 @@ td.w b{display:block}td.w span{color:var(--green)}
 .rep .w{font-size:1.15rem;font-weight:700}
 .care{list-style:none;padding:0;margin:0}.care li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--paper2);padding:8px 0}
 [hidden]{display:none!important}
+.hc{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:14mm 14mm 12mm;box-shadow:0 4px 18px rgba(0,0,0,.12);color:var(--ink);font-size:11.5pt;line-height:1.55;position:relative}
+.hc h3{margin:0;font-size:20pt;letter-spacing:.04em}.hc h3 span{color:var(--red)}
+.hc .sub{color:var(--ink2);font-size:11pt;margin:2px 0 10px}
+.hc .wb{border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:10px;padding:8px 14px;margin:8px 0}
+.hc .wb small{color:#8a6a2e;font-weight:500}.hc .wb .w{font-size:17pt;font-weight:700;margin:0 0 4px}.hc .wb .h{font-size:13pt;color:var(--green);font-weight:500;margin:0}
+.hc .st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.hc .st div{background:var(--paper2);border-radius:8px;padding:6px 10px}.hc .st small{color:var(--ink2);font-size:9.5pt}.hc .st b{display:block;font-size:14pt}
+.hc h4{margin:12px 0 4px;font-size:12.5pt;border-bottom:1px solid var(--line);padding-bottom:2px}
+.hc .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hc ul{margin:4px 0;padding-left:1.2em}.hc li{margin:2px 0}
+.hc .box2{border:1px dashed #cfae74;border-radius:10px;padding:8px 12px;min-height:22mm;background:#fffaf0}
+.hc .foot{position:absolute;left:14mm;right:14mm;bottom:9mm;display:flex;justify-content:space-between;color:var(--ink2);font-size:9.5pt;border-top:1px solid var(--line);padding-top:4px}
+
+.seasonopt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.seasonopt label{flex:1;min-width:120px;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;background:#fff;margin:0;font-weight:400}.seasonopt input{display:none}.seasonopt label.on{border-color:var(--red);background:#f8e8e3;color:var(--red);font-weight:500}
 @media print{header button,.tabs,.toolbar,td.ops,th.ops{display:none}}
 </style>
 </head>
@@ -97,6 +111,8 @@ td.w b{display:block}td.w span{color:var(--green)}
         <div class="stat"><small>學生／教職員／校友</small><b id="stRoles">0／0／0</b></div>
         <div class="stat"><small>兩週內有照顧</small><b id="stCare">—</b></div>
         <div class="stat"><small>互相拔草</small><b id="stHelp">0 次</b></div>
+        <div class="stat"><small>已收成</small><b id="stHarv">0</b></div>
+        <div class="stat"><small>全校趕走的鳥</small><b id="stBird">0 隻</b></div>
       </div>
       <div class="grid">
         <div class="box"><h2>生長階段</h2><div class="bars" id="bars"></div></div>
@@ -112,6 +128,7 @@ td.w b{display:block}td.w span{color:var(--green)}
           <select id="fState"><option value="">全部狀態</option><option value="care">超過 21 天沒照顧</option><option value="flag">有人回報</option><option value="hid">已刪除</option></select>
           <button id="reload">重新整理</button>
           <button id="csv">下載名單（Excel 可開）</button>
+          <button id="cardsAll">列印全部收成卡</button>
         </div>
         <div class="tbl"><table>
           <thead><tr><th>編號</th><th>姓名</th><th>身分</th><th>期許與習慣</th><th>生長</th><th>最近照顧</th><th>互助</th><th class="ops">管理</th></tr></thead>
@@ -126,6 +143,25 @@ td.w b{display:block}td.w span{color:var(--green)}
 
     <div id="tSet" hidden>
       <div class="grid">
+        <div class="box">
+          <h2>小米田的季節</h2>
+          <div class="seasonopt" id="seasonOpt">
+            <label><input type="radio" name="st" value="growing">生長期</label>
+            <label><input type="radio" name="st" value="harvest">收成期</label>
+            <label><input type="radio" name="st" value="closed">收成完畢</label>
+          </div>
+          <p class="hint">生長期：可以播種、除草、梳苗。<br>收成期：不能再播種，大家到「我的小米」寫下收穫、拿到收成卡（建議 6 月、九年級畢業前）。<br>收成完畢：田變成唯讀，大家還看得到，也能列印收成卡。</p>
+          <div class="err" id="eSt"></div>
+          <button id="saveSt">儲存季節</button>
+        </div>
+        <div class="box">
+          <h2>開一片新田</h2>
+          <p class="hint">新學年的 Smgatu 之後使用。現在這片田會變成「歷年小米田」保留下來，大家在網站上方可以切換學年度回去看。新田的編號從 trakis 01 重新開始。</p>
+          <label for="nfYear">新的學年度</label><input id="nfYear" type="number" placeholder="116">
+          <label for="nfCode">新田的小米種子碼</label><input id="nfCode" autocomplete="off">
+          <div class="err" id="eNf"></div>
+          <button class="danger" id="newField">開新田</button>
+        </div>
         <div class="box">
           <h2>播種設定</h2>
           <div class="switch"><input type="checkbox" id="open"><label for="open" style="margin:0">開放播種</label></div>
@@ -186,6 +222,31 @@ const STAGES = ['小苗', '長葉', '拔高', '抽穗', '結穗'], STAGE_AT = [0
 const stageOf = n => { let s = 0; STAGE_AT.forEach((t, i) => { if (n >= t) s = i; }); return s; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const acct = n => 'trakis ' + String(n).padStart(2, '0');
+const PHRASES = ['加油，你一定做得到！', '慢慢來，有在做就很棒。', '我也在努力，我們一起！', '你的期許很棒，我支持你。', '卡住了也沒關係，再試一次。', '記得照顧好自己喔。'];
+const account = acct;
+function harvestCardHTML(c) {
+  const weeds = (c.logs || []).filter(l => l.kind === 'weed').slice().reverse(), combs = (c.logs || []).filter(l => l.kind === 'comb').slice().reverse();
+  const W = 520, Hh = 110, n = Math.max(weeds.length, 1), bw = Math.min(36, (W - 20) / n - 6);
+  const bars = weeds.map((l, i) => { const h = 12 + (l.level || 0) * 22, x = 10 + i * ((W - 20) / n) + ((W - 20) / n - bw) / 2; return `<rect x="${x}" y="${Hh - 18 - h}" width="${bw}" height="${h}" rx="4" fill="${['#cbbf9e', '#b9c48f', '#9cbb6a', '#7fa84a', '#5f8a32'][l.level || 0]}"/><text x="${x + bw / 2}" y="${Hh - 4}" font-size="10" text-anchor="middle" fill="#6b5440">${new Date(l.at).getMonth() + 1}/${new Date(l.at).getDate()}</text>`; }).join('');
+  const obs = {}; weeds.forEach(l => { if (l.obstacle && l.obstacle !== '沒有雜草') obs[l.obstacle] = (obs[l.obstacle] || 0) + 1; });
+  const topObs = Object.entries(obs).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const ph = {}; (c.helps || []).forEach(h => { ph[h.phrase] = (ph[h.phrase] || 0) + 1; });
+  const topPh = Object.entries(ph).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const d = x => { x = new Date(x); return `${x.getFullYear() - 1911}/${x.getMonth() + 1}/${x.getDate()}`; };
+  return `<div class="hc"><h3><span>Smgatu</span> 小米田・收成卡</h3>
+  <div class="sub">${esc(c.year)} 學年度　${account(c.seq)}　${esc(c.name || '')}${c.group ? '（' + esc(c.group) + '）' : ''}</div>
+  <div class="wb"><small>我想成為</small><p class="w">${esc(c.wish)}</p><small>我培養的習慣</small><p class="h">${esc(c.habit)}</p></div>
+  <div class="st"><div><small>種下</small><b>${d(c.planted_at)}</b></div><div><small>照顧次數</small><b>${c.tend_count} 次</b></div><div><small>長到</small><b>${STAGES[stageOf(c.tend_count)]}</b></div><div><small>同伴幫我拔草／我幫別人</small><b>${(c.helps || []).length}／${c.helped_others || 0}</b></div></div>
+  <h4>這一年的除草紀錄（越高代表習慣做得越好）</h4>
+  ${weeds.length ? `<svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}">${bars}</svg>` : '<p class="hint">這一年沒有除草紀錄。</p>'}
+  <div class="two"><div><h4>擋住我的雜草</h4>${topObs.length ? '<ul>' + topObs.map(([k, v]) => `<li>${esc(k)}（${v} 次）</li>`).join('') + '</ul>' : '<p>沒有記錄到雜草。</p>'}</div>
+  <div><h4>同伴送我的鼓勵</h4>${topPh.length ? '<ul>' + topPh.map(([k, v]) => `<li>「${PHRASES[k] || ''}」${v > 1 ? `× ${v}` : ''}</li>`).join('') + '</ul>' : '<p>還沒有收到鼓勵。</p>'}</div></div>
+  ${combs.length ? `<h4>梳苗：我讓期許更清楚</h4><ul>${combs.map(l => `<li>${d(l.at)}　${esc(l.old_habit || '')} → <b>${esc(l.new_habit || '')}</b>${l.note ? `（${esc(l.note)}）` : ''}</li>`).join('')}</ul>` : ''}
+  <div class="two"><div><h4>這一年，我收穫了</h4><div class="box2">${esc(c.harvest_text || '')}</div></div><div><h4>我想感謝</h4><div class="box2">${esc(c.thanks_text || '')}</div></div></div>
+  <div class="foot"><span>宜蘭縣立大同國中・Smgatu 小米田</span><span>習慣不是你做了什麼，而是你想成為誰。</span></div></div>`;
+}
+
+
 const md = d => { d = new Date(d); return `${d.getMonth() + 1}/${d.getDate()}`; };
 const isAdmin = () => data && data.role === 'admin';
 function idleDays(p) { const now = data.now ? new Date(data.now) : new Date(); return Math.floor((now - new Date(p.last_tended_at || p.planted_at)) / 864e5); }
@@ -219,6 +280,11 @@ function render() {
   const cared = due.filter(p => p.last_tended_at && idleDays(p) <= 14).length;
   $('stCare').textContent = due.length ? `${Math.round(cared / due.length * 100)}%（${cared}/${due.length}）` : '還沒到';
   $('stHelp').textContent = shown.reduce((a, p) => a + (p.helped || 0), 0) + ' 次';
+  $('stHarv').textContent = `${shown.filter(p => p.harvested_at).length}／${shown.length}`;
+  $('stBird').textContent = (f && f.birds || 0) + ' 隻';
+  const stv = (f && f.status) || 'growing';
+  document.querySelectorAll('#seasonOpt input').forEach(r => { r.checked = r.value === stv; r.parentElement.classList.toggle('on', r.checked); });
+  $('stField').textContent = f ? `${f.year} 學年度・${{ growing: '生長期', harvest: '收成期', closed: '收成完畢' }[stv]}` : '尚未開田';
   const counts = [0, 0, 0, 0, 0]; shown.forEach(p => counts[stageOf(p.tend_count)]++);
   const mx = Math.max(1, ...counts);
   $('bars').innerHTML = STAGES.map((s, i) => `<div><span>${s}</span><i style="width:${counts[i] / mx * 100}%;opacity:${0.45 + i * 0.13}"></i><b>${counts[i]}</b></div>`).join('');
@@ -337,6 +403,31 @@ $('addU').onclick = async () => {
   const r = await rpc('mf_admin_add_user', { p_token: token, p_user: u, p_pass: p, p_role: $('uRole').value });
   $('eU').className = r.ok ? 'err ok' : 'err'; $('eU').textContent = r.ok ? '已新增帳號，請把帳號密碼交給對方。' : (r.error === 'exists' ? '這個帳號已經有人用了。' : '新增失敗。');
   if (r.ok) { $('uName').value = ''; $('uPw').value = ''; refresh(); }
+};
+document.querySelectorAll('#seasonOpt input').forEach(r => r.onchange = () => document.querySelectorAll('#seasonOpt label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)));
+$('saveSt').onclick = async () => {
+  const v = (document.querySelector('#seasonOpt input:checked') || {}).value; if (!v) return;
+  if (v !== 'growing' && !confirm(v === 'harvest' ? '切換到收成期後，就不能再播種。確定嗎？' : '切換到收成完畢後，田會變成唯讀，大家不能再照顧或收成。確定嗎？')) return;
+  const r = await rpc('mf_admin_set_status', { p_token: token, p_status: v });
+  $('eSt').className = r.ok ? 'err ok' : 'err'; $('eSt').textContent = r.ok ? '已更新季節。' : '更新失敗。'; refresh();
+};
+$('newField').onclick = async () => {
+  const y = parseInt($('nfYear').value, 10), c = $('nfCode').value.trim();
+  if (!y) return $('eNf').textContent = '請輸入新的學年度。';
+  if (c.length < 4) return $('eNf').textContent = '種子碼至少 4 個字。';
+  if (!confirm(`確定要開 ${y} 學年度的新田嗎？現在的田會收成完畢、變成歷年小米田，這個動作不能復原。`)) return;
+  const r = await rpc('mf_admin_new_field', { p_token: token, p_year: y, p_code: c });
+  $('eNf').className = r.ok ? 'err ok' : 'err'; $('eNf').textContent = r.ok ? `${y} 學年度的新田開好了。` : (r.error === 'year_exists' ? '這個學年度已經有田了。' : '開田失敗。');
+  if (r.ok) { $('nfYear').value = ''; $('nfCode').value = ''; refresh(); }
+};
+$('cardsAll').onclick = async () => {
+  const r = await rpc('mf_admin_cards', { p_token: token }); if (!r.ok) return alert('讀取失敗，請重新登入。');
+  const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  const w = window.open('', '_blank'); if (!w) return alert('瀏覽器擋住了新視窗，請允許彈出視窗。');
+  w.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>收成卡 ${r.year}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"><style>${css}
+body{background:#e8e2d6}.bar{position:sticky;top:0;text-align:center;padding:10px;background:#e8e2d6}@media print{.bar{display:none}body{background:#fff}.hc{margin:0;box-shadow:none;page-break-after:always;width:auto;min-height:auto;height:270mm}@page{size:A4;margin:10mm}}</style></head>
+<body><div class="bar"><button class="primary" onclick="print()">列印全部（${r.cards.length} 張）</button></div>${r.cards.map(c => harvestCardHTML({ ...c, year: r.year })).join('')}</body></html>`);
+  w.document.close();
 };
 $('out').onclick = async () => { try { await rpc('mf_admin_logout', { p_token: token }); } catch (e) {} ss.del('mf_admin'); token = null; show('vLogin'); };
 boot();
