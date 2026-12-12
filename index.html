@@ -35,6 +35,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .wbox .lab{margin:0 0 2px;font-weight:500;color:#8a6a2e}
 .wbox .wish{font-size:1.45rem;font-weight:700;line-height:1.5;margin:0 0 10px;color:var(--ink)}
 .wbox .habit{font-size:1.2rem;font-weight:500;line-height:1.5;margin:0;color:var(--green)}
+.repbtn{min-height:34px;padding:2px 10px;font-size:.85rem;background:transparent;border:none;color:var(--ink2);text-decoration:underline}
 .tip{font-size:.92rem;color:#7a4b12;background:#fdf3dc;border-radius:10px;padding:8px 12px;margin-top:10px}
 .meta{font-size:.88rem;color:var(--ink2);margin-top:10px;line-height:1.7}
 .help{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
@@ -125,6 +126,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
   <div class="meta" id="cMeta"></div>
   <div id="cLogs"></div>
   <div class="help" id="cHelp" style="display:none"></div>
+  <div id="cRep" style="margin-top:10px;text-align:right"></div>
 </div>
 
 <div class="mask" id="mPlant">
@@ -279,7 +281,7 @@ const SB_URL = 'https://kiaonkaggeuqfvljnlrh.supabase.co';
 const SB_KEY = 'sb_publishable_VFWBBayd7QsQSZSE0oUTYg_Zg86FI6-';
 
 // @layout-start
-const FIELD_W = 36, STRIP_D = 4.6, PATH_W = 1.1, PER_STRIP = 20, MIN_D = 1.5, FIELD_Z0 = -12;
+const FIELD_W = 36, STRIP_D = 4.6, PATH_W = 1.1, PER_STRIP = 20, MIN_D = 1.5, FIELD_Z0 = -12, RIDGE_TOP = 0.52;
 function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 function stripZ(i) { return FIELD_Z0 + i * (STRIP_D + PATH_W); }
 const _pos = [];
@@ -295,7 +297,7 @@ function plotPos(seq) {
       if (d >= MIN_D) { best = { x, z }; break; }
       if (d > bestD) { bestD = d; best = { x, z }; }
     }
-    _pos.push({ strip, x: best.x, y: 0.12, z: best.z });
+    _pos.push({ strip, x: best.x, y: RIDGE_TOP, z: best.z });
   }
   return _pos[seq - 1];
 }
@@ -484,25 +486,34 @@ const stoneMat = lam('#b8b2a6');
 function buildField(n) {
   if (n === builtStrips) return;
   while (fieldGroup.children.length) fieldGroup.remove(fieldGroup.children[0]);
-  const zBack = stripZ(0) - STRIP_D / 2 - 1.2, zFront = stripZ(n - 1) + STRIP_D / 2 + 1.2;
-  const base = new THREE.PlaneGeometry(FIELD_W + 3, zFront - zBack, 12, 8); base.rotateX(-Math.PI / 2);
-  const bp = base.attributes.position;
-  for (let i = 0; i < bp.count; i++) { if (Math.abs(bp.getX(i)) > FIELD_W / 2) bp.setX(i, bp.getX(i) + (hash(i) - 0.5) * 1.2); }
-  const bm = new THREE.Mesh(colorFaces(base, (x, y, z, f) => new THREE.Color('#9c9a6c').lerp(new THREE.Color('#8f8a5f'), hash(f))), vcol);
-  bm.position.set(0, 0.02, (zBack + zFront) / 2); bm.receiveShadow = true; fieldGroup.add(bm);
+  const zBack = stripZ(0) - STRIP_D / 2 - 1.2, zFront = stripZ(n - 1) + STRIP_D / 2 + PATH_W + 1.2;
+  const base = new THREE.PlaneGeometry(FIELD_W + 4, zFront - zBack + 1, 8, 6); base.rotateX(-Math.PI / 2);
+  const bm = new THREE.Mesh(colorFaces(base, (x, y, z, f) => new THREE.Color('#7d6a50').lerp(new THREE.Color('#8a7658'), hash(f))), vcol);
+  bm.position.set(0, 0.03, (zBack + zFront) / 2); bm.receiveShadow = true; fieldGroup.add(bm);
+  const half = STRIP_D / 2, span = STRIP_D + PATH_W;
+  const ridgeY = (x, dz) => {
+    const t = Math.abs(dz);
+    let y = t < half - 0.55 ? RIDGE_TOP - 0.05 * (t / half) ** 2 : t < half + 0.2 ? RIDGE_TOP - 0.05 - (RIDGE_TOP - 0.02) * (0.5 - 0.5 * Math.cos(Math.PI * (t - half + 0.55) / 0.75)) : 0.0;
+    const ex = Math.abs(x) - (FIELD_W / 2 - 0.8); if (ex > 0) y *= Math.max(0, 1 - ex / 0.8);
+    return Math.max(0.0, y);
+  };
+  const topC = ['#a58b68', '#ad9470', '#9f8461'].map(c => new THREE.Color(c)), slopeC = new THREE.Color('#8c7353'), ditchC = new THREE.Color('#5f5040');
   for (let i = 0; i < n; i++) {
-    const g = new THREE.BoxGeometry(FIELD_W, 0.14, STRIP_D, 14, 1, 3);
+    const g = new THREE.PlaneGeometry(FIELD_W, span, 30, 26); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position;
-    for (let k = 0; k < p.count; k++) { if (p.getY(k) > 0) p.setY(k, p.getY(k) + (hash(k + i * 17) - 0.5) * 0.05); if (Math.abs(p.getZ(k)) > STRIP_D / 2 - 0.01) p.setZ(k, p.getZ(k) + (hash(k * 3 + i) - 0.5) * 0.3); }
-    const m = new THREE.Mesh(colorFaces(g, (x, y, z, f) => soilCols[Math.floor(hash(f + i * 50) * 4)]), vcol);
-    m.position.set(0, 0.06, stripZ(i)); m.receiveShadow = true; fieldGroup.add(m);
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k), dz = p.getZ(k) + PATH_W / 2;
+      const ry = ridgeY(x, dz); p.setY(k, ry + (hash(k + i * 31) - 0.5) * (ry > RIDGE_TOP - 0.08 ? 0.05 : 0.015) + 0.04);
+    }
+    const m = new THREE.Mesh(colorFaces(g, (x, y, z, f) => y > RIDGE_TOP - 0.06 ? topC[Math.floor(hash(f + i * 50) * 3)] : y > 0.14 ? slopeC.clone().lerp(topC[0], hash(f) * 0.3) : ditchC.clone().lerp(slopeC, hash(f + 7) * 0.25)), vcol);
+    m.position.set(0, 0, stripZ(i) + PATH_W / 2); m.receiveShadow = true; fieldGroup.add(m);
   }
   const sg = new THREE.IcosahedronGeometry(0.11, 0);
   const stones = new THREE.InstancedMesh(sg, stoneMat, n * 40), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
   for (let i = 0; i < n * 40; i++) {
     const st = i % n;
     q.setFromEuler(new THREE.Euler(hash(i), hash(i + 1) * 3, 0)); const s = 0.6 + hash(i * 3) * 1.3; sc.set(s, s * 0.6, s);
-    mtx.compose(new THREE.Vector3((hash(i * 7.1) - 0.5) * (FIELD_W - 1), 0.15, stripZ(st) + (hash(i * 2.3) - 0.5) * (STRIP_D - 0.4)), q, sc);
+    mtx.compose(new THREE.Vector3((hash(i * 7.1) - 0.5) * (FIELD_W - 3), RIDGE_TOP + 0.02, stripZ(st) + (hash(i * 2.3) - 0.5) * (STRIP_D - 1.3)), q, sc);
     stones.setMatrixAt(i, mtx);
   }
   fieldGroup.add(stones);
@@ -614,8 +625,7 @@ function removePlant(seq) { const p = plants.get(seq); if (!p) return; clearWeed
 const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.05, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.9 }));
 ring.visible = false; scene.add(ring);
 const mark = new THREE.Group();
-{ const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), lam('#9b2c2c')); d.scale.y = 1.5; mark.add(d);
-  const d2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: '#fbf6ec' })); d2.position.z = 0.2; d2.scale.y = 1.5; mark.add(d2); }
+{ const c = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 4), new THREE.MeshBasicMaterial({ color: '#b03a2e' })); c.rotation.x = Math.PI; mark.add(c); }
 mark.visible = false; scene.add(mark);
 const bursts = [], grainGeo = new THREE.IcosahedronGeometry(0.08, 0), grainMat = lam('#e2b955'), weedBitMat = lam('#8fae4a');
 function burst(at, mat = grainMat) {
@@ -665,7 +675,7 @@ function select(seq, doFly = true) {
   if (grab && grab.seq !== seq) grab = null;
   selected = seq; renderCard();
   $('card').style.display = 'block';
-  ring.position.set(p.holder.position.x, p.holder.position.y + 0.05, p.holder.position.z); ring.visible = true;
+  ring.position.set(p.holder.position.x, p.holder.position.y + 0.03, p.holder.position.z); ring.visible = true;
   if (doFly) flyTo(p.holder.position);
   if (p.data.logs_public) loadPublicLogs(seq); else $('cLogs').innerHTML = '';
   return true;
@@ -678,6 +688,9 @@ function renderCard() {
   $('cMine').style.display = mine ? '' : 'none';
   $('cWish').textContent = d.wish; $('cHabit').textContent = d.habit;
   $('cMeta').textContent = `${fmt(d.planted_at)}種下・照顧了 ${d.tend_count} 次` + (w ? `・旁邊長了 ${w} 株雜草` : '');
+  $('cRep').innerHTML = mine ? '' : (reporting === selected
+    ? '<div style="text-align:left;border-top:1px dashed var(--line);padding-top:10px"><div style="font-weight:500">這株小米的內容有什麼問題？</div><div class="phr">' + REPORTS.map(t => `<button data-rep="${t}">${t}</button>`).join('') + '</div><div class="err" id="eR"></div></div>'
+    : '<button class="repbtn" id="repOpen">回報不當內容</button>');
   const h = $('cHelp');
   if (!w) { h.style.display = 'none'; return; }
   h.style.display = 'block';
@@ -690,7 +703,18 @@ function renderCard() {
   else if (!me) h.innerHTML = '<div class="tip">登入後，點小米旁邊的雜草，就能幫忙拔草、留一句鼓勵。</div>';
   else h.innerHTML = '<div class="tip">點小米旁邊的雜草，幫它拔起來。</div>';
 }
-let grab = null;
+let grab = null, reporting = null;
+const REPORTS = ['不雅字詞', '嘲笑或攻擊別人', '透露個人資料', '其他'];
+$('cRep').addEventListener('click', async e => {
+  if (e.target.id === 'repOpen') { if (!me) return toast('登入後才能回報'); reporting = selected; renderCard(); return; }
+  const b = e.target.closest('button[data-rep]'); if (!b) return;
+  b.disabled = true;
+  try {
+    const r = await rpc('mf_report', { p_token: me.token, p_seq: selected, p_reason: b.dataset.rep });
+    if (!r.ok) { $('eR').textContent = ERR[r.error] || ERR.net; b.disabled = false; return; }
+    reporting = null; renderCard(); toast('已經回報給管理老師，謝謝你。');
+  } catch (err) { $('eR').textContent = ERR.net; b.disabled = false; }
+});
 function tapWeed(seq, clump) {
   const rec = plants.get(seq); if (!rec) return;
   if (selected !== seq) select(seq, false);
@@ -726,7 +750,7 @@ function logLine(l) {
   if (l.kind === 'comb') return `<li><span>${fmt(l.at)}</span>梳苗${l.note ? '：' + esc(l.note) : ''}</li>`;
   return `<li><span>${fmt(l.at)}</span>除草・${LEVELS[l.level] || ''}${l.obstacle ? '・雜草：' + esc(l.obstacle) : ''}${l.note ? '<br>「' + esc(l.note) + '」' : ''}</li>`;
 }
-function closeCard() { grab = null; selected = null; $('card').style.display = 'none'; ring.visible = false; }
+function closeCard() { grab = null; reporting = null; selected = null; $('card').style.display = 'none'; ring.visible = false; }
 $('cardX').onclick = closeCard;
 
 /* ===== 資料 ===== */
@@ -941,7 +965,7 @@ function frame() {
     if (p.born) { const k = Math.min(1, (now - p.born) / 1100), e = 1 - Math.pow(1 - k, 3); p.mesh.scale.setScalar(p.mesh.userData.base * (e + Math.sin(k * Math.PI) * 0.15)); if (k >= 1) { p.born = 0; p.mesh.scale.setScalar(p.mesh.userData.base); } }
   });
   for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i]; b.userData.t += dt; b.userData.v.y -= 9 * dt; b.position.addScaledVector(b.userData.v, dt); if (b.userData.t > 0.9) { scene.remove(b); bursts.splice(i, 1); } }
-  if (mark.visible) { const p = plants.get(me && me.seq); if (p) { const h = [1.4, 2.2, 3.4, 4.3, 4.4][p.stage]; mark.position.set(p.holder.position.x, h + Math.sin(t * 2) * 0.15, p.holder.position.z); mark.rotation.y += dt * 1.5; } }
+  if (mark.visible) { const p = plants.get(me && me.seq); if (p) { const h = RIDGE_TOP + [1.6, 2.4, 3.7, 4.6, 4.6][p.stage]; mark.position.set(p.holder.position.x, h + Math.sin(t * 2) * 0.15, p.holder.position.z); mark.rotation.y += dt * 1.5; } }
   if (ring.visible) ring.material.opacity = 0.6 + Math.sin(t * 3) * 0.3;
   if (grab && grab.clump) { grab.clump.rotation.z = Math.sin(t * 25) * 0.18; grab.clump.position.y = 0.05 + Math.abs(Math.sin(t * 12)) * 0.05; }
   for (let i = pulling.length - 1; i >= 0; i--) {

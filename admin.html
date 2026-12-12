@@ -7,62 +7,68 @@
 <title>小米田管理｜宜蘭縣立大同國中</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{--ink:#3b2a1a;--ink2:#6b5440;--paper:#fbf6ec;--paper2:#f3ead8;--line:#e2d4bb;--red:#9b2c2c;--green:#5f7a3e}
+:root{--ink:#3b2a1a;--ink2:#6b5440;--paper:#fbf6ec;--paper2:#f3ead8;--line:#e2d4bb;--red:#9b2c2c;--green:#5f7a3e;--gold:#d9a531}
 *{box-sizing:border-box}
 body{margin:0;background:#f6efe2;font-family:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;font-size:18px;color:var(--ink);line-height:1.6}
-.band{height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect width='20' height='10' fill='%232a201a'/%3E%3Cpath d='M10 0L20 5L10 10L0 5Z' fill='%239b2c2c'/%3E%3C/svg%3E") repeat-x;background-size:20px 10px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:1.35rem}header h1 span{color:var(--red)}
 header small{display:block;color:var(--ink2);font-size:.9rem;font-weight:400}
-main{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+main{max-width:1200px;margin:0 auto;padding:18px 18px 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border-radius:999px;padding:8px 18px;min-height:44px}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:.8rem;margin-left:4px;line-height:22px;text-align:center}
 .box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
 .box h2{margin:0 0 10px;font-size:1.2rem}
 .narrow{max-width:520px;margin:30px auto}
 label{display:block;font-weight:500;margin:12px 0 4px}
 input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
-textarea{min-height:120px}
+textarea{min-height:140px}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 18px;min-height:46px}
 button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:500}
 button.small{min-height:36px;padding:4px 12px;font-size:.9rem}
 button.danger{color:#a12a2a;border-color:#e3b8b0}
 .hint{color:var(--ink2);font-size:.92rem;margin:4px 0}
-.err{color:#b02a2a;min-height:1.4em;font-size:.92rem;margin-top:6px}
-.ok{color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.err{color:#b02a2a;min-height:1.4em;font-size:.92rem;margin-top:6px}.ok{color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .stat{background:var(--paper2);border-radius:12px;padding:12px 16px}
 .stat small{color:var(--ink2);font-size:.88rem}.stat b{display:block;font-size:1.6rem}
-.switch{display:flex;align-items:center;gap:10px;margin-top:8px}
-.switch input{width:auto;transform:scale(1.4)}
+.bars div{display:grid;grid-template-columns:70px 1fr 50px;align-items:center;gap:10px;margin:6px 0;font-size:.95rem}
+.bars i{display:block;height:16px;border-radius:8px;background:var(--green)}
+.switch{display:flex;align-items:center;gap:10px;margin-top:8px}.switch input{width:auto;transform:scale(1.4)}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;min-width:900px}
+table{width:100%;border-collapse:collapse;min-width:980px}
 th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
 th{font-size:.9rem;color:var(--ink2);font-weight:500;background:var(--paper2);position:sticky;top:0}
-tr.hid td{color:#a5978a;text-decoration:line-through}
-tr.hid td.ops{text-decoration:none}
-td.no{white-space:nowrap;font-weight:500;color:var(--red)}
-td.ops{white-space:nowrap}
+tr.hid td{color:#a5978a}tr.hid td.w{text-decoration:line-through}
+td.no{white-space:nowrap;font-weight:500;color:var(--red)}td.ops{white-space:nowrap}
+td.w b{display:block}td.w span{color:var(--green)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.toolbar input{max-width:280px}
+.toolbar input{max-width:260px}.toolbar select{max-width:180px}
 .tag{display:inline-block;border-radius:6px;padding:0 8px;font-size:.85rem;background:var(--paper2)}
-@media print{header button,.toolbar,td.ops,th.ops{display:none}}
+.tag.warn{background:#fbe3d7;color:#8a3a1a}.tag.flag{background:#f8dcdc;color:#9b2c2c}
+.rep{border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.rep .w{font-size:1.15rem;font-weight:700}
+.care{list-style:none;padding:0;margin:0}.care li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--paper2);padding:8px 0}
+[hidden]{display:none!important}
+@media print{header button,.tabs,.toolbar,td.ops,th.ops{display:none}}
 </style>
 </head>
 <body>
-<div class="band"></div>
 <header>
-  <h1><span>Smgatu</span> 小米田管理<small>宜蘭縣立大同國中・只限管理老師使用</small></h1>
+  <h1><span>Smgatu</span> 小米田管理<small id="who">宜蘭縣立大同國中・只限管理老師使用</small></h1>
   <div><a href="./" target="_blank"><button>看小米田</button></a> <button id="out" hidden>登出</button></div>
 </header>
 <main>
   <section id="vSetup" class="box narrow" hidden>
     <h2>首次設定</h2>
-    <p class="hint">建立管理者帳號，並開好第一片小米田。這個畫面只會出現一次，設定完成後就關閉。</p>
+    <p class="hint">建立管理者帳號，並開好第一片小米田。這個畫面只會出現一次。</p>
     <label for="sUser">管理者帳號</label><input id="sUser" autocomplete="username">
     <label for="sPw">管理者密碼（至少 8 個字）</label><input id="sPw" type="password" autocomplete="new-password">
     <label for="sPw2">再輸入一次密碼</label><input id="sPw2" type="password" autocomplete="new-password">
     <label for="sYear">學年度</label><input id="sYear" type="number" value="115">
-    <label for="sCode">小米種子碼（印在種子卡上，至少 4 個字，不分大小寫）</label><input id="sCode" autocomplete="off">
+    <label for="sCode">小米種子碼（至少 4 個字，不分大小寫）</label><input id="sCode" autocomplete="off">
     <div class="err" id="eS"></div>
     <button class="primary" id="sGo">完成設定</button>
   </section>
@@ -76,43 +82,91 @@ td.ops{white-space:nowrap}
   </section>
 
   <section id="vMain" hidden>
-    <div class="stats">
-      <div class="stat"><small>小米田</small><b id="stField">—</b></div>
-      <div class="stat"><small>在田裡</small><b id="stShown">0</b></div>
-      <div class="stat"><small>學生／教職員／校友</small><b id="stRoles">0／0／0</b></div>
-      <div class="stat"><small>已刪除</small><b id="stHidden">0</b></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="tOver" class="on">總覽</button>
+      <button data-tab="tAll">所有小米</button>
+      <button data-tab="tRep">回報<span class="badge" id="repN" hidden>0</span></button>
+      <button data-tab="tSet" data-admin>播種與字詞</button>
+      <button data-tab="tAcc">帳號</button>
     </div>
-    <div class="grid">
-      <div class="box">
-        <h2>播種設定</h2>
-        <div class="switch"><input type="checkbox" id="open"><label for="open" style="margin:0">開放播種</label></div>
-        <p class="hint">關閉後，大家仍然看得到小米田，只是不能再種新的小米。</p>
-        <label for="code">更換小米種子碼</label>
-        <input id="code" placeholder="輸入新的種子碼" autocomplete="off">
-        <p class="hint">種子碼只會加密保存，這裡看不到舊的種子碼。</p>
-        <div class="err" id="eSet"></div>
-        <button id="saveSet">儲存設定</button>
+
+    <div id="tOver">
+      <div class="stats">
+        <div class="stat"><small>小米田</small><b id="stField">—</b></div>
+        <div class="stat"><small>在田裡</small><b id="stShown">0</b></div>
+        <div class="stat"><small>學生／教職員／校友</small><b id="stRoles">0／0／0</b></div>
+        <div class="stat"><small>兩週內有照顧</small><b id="stCare">—</b></div>
+        <div class="stat"><small>互相拔草</small><b id="stHelp">0 次</b></div>
       </div>
-      <div class="box">
-        <h2>不當字詞清單</h2>
-        <p class="hint">一行一個。期許或習慣含有這些字詞時，系統會擋下來，請播種的人修改。比對時會忽略空格和標點。</p>
-        <textarea id="words"></textarea>
-        <div class="err" id="eW"></div>
-        <button id="saveW">儲存清單</button>
+      <div class="grid">
+        <div class="box"><h2>生長階段</h2><div class="bars" id="bars"></div></div>
+        <div class="box"><h2>需要關心的小米</h2><p class="hint">超過 21 天沒有照顧。可以找時間問問他們，需不需要幫忙調整習慣。</p><ul class="care" id="careList"></ul></div>
       </div>
     </div>
-    <div class="box">
-      <h2>所有小米</h2>
-      <div class="toolbar">
-        <input id="q" placeholder="搜尋編號、姓名、期許…">
-        <select id="fRole" style="max-width:160px"><option value="">全部身分</option><option value="student">學生</option><option value="staff">教職員</option><option value="alumni">校友</option></select>
-        <button id="reload">重新整理</button>
-        <button onclick="print()">列印名單</button>
+
+    <div id="tAll" hidden>
+      <div class="box">
+        <div class="toolbar">
+          <input id="q" placeholder="搜尋編號、姓名、期許…">
+          <select id="fRole"><option value="">全部身分</option><option value="student">學生</option><option value="staff">教職員</option><option value="alumni">校友</option></select>
+          <select id="fState"><option value="">全部狀態</option><option value="care">超過 21 天沒照顧</option><option value="flag">有人回報</option><option value="hid">已刪除</option></select>
+          <button id="reload">重新整理</button>
+          <button id="csv">下載名單（Excel 可開）</button>
+        </div>
+        <div class="tbl"><table>
+          <thead><tr><th>編號</th><th>姓名</th><th>身分</th><th>期許與習慣</th><th>生長</th><th>最近照顧</th><th>互助</th><th class="ops">管理</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
       </div>
-      <div class="tbl"><table>
-        <thead><tr><th>編號</th><th>姓名</th><th>身分</th><th>我想成為</th><th>習慣</th><th>種下時間</th><th>照顧</th><th class="ops">管理</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table></div>
+    </div>
+
+    <div id="tRep" hidden>
+      <div class="box"><h2>待處理的回報</h2><p class="hint">有人點了小米卡片上的「回報不當內容」。請確認內容後，選擇刪除這株小米，或判斷內容沒問題。</p><div id="repList"></div></div>
+    </div>
+
+    <div id="tSet" hidden>
+      <div class="grid">
+        <div class="box">
+          <h2>播種設定</h2>
+          <div class="switch"><input type="checkbox" id="open"><label for="open" style="margin:0">開放播種</label></div>
+          <p class="hint">關閉後，大家仍然看得到小米田，也能照顧，只是不能再種新的小米。</p>
+          <label for="code">更換小米種子碼</label>
+          <input id="code" placeholder="輸入新的種子碼" autocomplete="off">
+          <p class="hint">種子碼只會加密保存，這裡看不到舊的種子碼。</p>
+          <div class="err" id="eSet"></div>
+          <button id="saveSet">儲存設定</button>
+        </div>
+        <div class="box">
+          <h2>不當字詞清單</h2>
+          <p class="hint">一行一個。期許、習慣、除草紀錄含有這些字詞時，系統會擋下來。比對時會忽略空格和標點。</p>
+          <textarea id="words"></textarea>
+          <div class="err" id="eW"></div>
+          <button id="saveW">儲存清單</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tAcc" hidden>
+      <div class="grid">
+        <div class="box">
+          <h2>更改我的密碼</h2>
+          <label for="pOld">目前的密碼</label><input id="pOld" type="password" autocomplete="current-password">
+          <label for="pNew">新密碼（至少 8 個字）</label><input id="pNew" type="password" autocomplete="new-password">
+          <div class="err" id="eP"></div>
+          <button id="savePw">更改密碼</button>
+        </div>
+        <div class="box" data-admin>
+          <h2>管理帳號</h2>
+          <p class="hint">「只能瀏覽」可以看到姓名和名單，但不能刪除、改設定或新增帳號。適合給導師、輔導老師。</p>
+          <ul class="care" id="users"></ul>
+          <label for="uName">新增帳號</label><input id="uName" placeholder="帳號" autocomplete="off">
+          <label for="uPw">密碼（至少 8 個字）</label><input id="uPw" type="password" autocomplete="new-password">
+          <label for="uRole">權限</label>
+          <select id="uRole"><option value="viewer">只能瀏覽</option><option value="admin">管理者（可刪除、改設定）</option></select>
+          <div class="err" id="eU"></div>
+          <button id="addU">新增帳號</button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -121,21 +175,25 @@ const SB_URL = 'https://kiaonkaggeuqfvljnlrh.supabase.co';
 const SB_KEY = 'sb_publishable_VFWBBayd7QsQSZSE0oUTYg_Zg86FI6-';
 const $ = id => document.getElementById(id);
 async function rpc(fn, args = {}) {
-  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST',
-    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
   if (!r.ok) throw new Error('http ' + r.status);
   return r.json();
 }
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
 let token = ss.get('mf_admin'), data = null;
 const ROLE = { student: '學生', staff: '教職員', alumni: '校友' };
+const STAGES = ['小苗', '長葉', '拔高', '抽穗', '結穗'], STAGE_AT = [0, 2, 4, 7, 9];
+const stageOf = n => { let s = 0; STAGE_AT.forEach((t, i) => { if (n >= t) s = i; }); return s; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const acct = n => 'trakis ' + String(n).padStart(2, '0');
+const md = d => { d = new Date(d); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const isAdmin = () => data && data.role === 'admin';
+function idleDays(p) { const now = data.now ? new Date(data.now) : new Date(); return Math.floor((now - new Date(p.last_tended_at || p.planted_at)) / 864e5); }
 function show(v) { ['vSetup', 'vLogin', 'vMain'].forEach(x => $(x).hidden = x !== v); $('out').hidden = v !== 'vMain'; }
 
 async function boot() {
   try {
-    if (token) { const ok = await refresh(); if (ok) return; }
+    if (token && await refresh()) return;
     const st = await rpc('mf_status');
     show(st.has_admin ? 'vLogin' : 'vSetup');
   } catch (e) { document.querySelector('main').innerHTML = '<div class="box narrow">連不上資料庫，請檢查網路後重新整理。</div>'; }
@@ -143,45 +201,79 @@ async function boot() {
 async function refresh() {
   const r = await rpc('mf_admin_data', { p_token: token });
   if (!r.ok) { ss.del('mf_admin'); token = null; return false; }
-  data = r; show('vMain'); render(); return true;
+  data = r; data.role = r.role || 'admin'; data.reports = r.reports || []; data.users = r.users || [];
+  show('vMain'); render(); return true;
 }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['tOver', 'tAll', 'tRep', 'tSet', 'tAcc'].forEach(t => $(t).hidden = t !== b.dataset.tab);
+});
 function render() {
-  const f = data.field;
+  document.querySelectorAll('[data-admin]').forEach(el => el.hidden = !isAdmin());
+  $('who').textContent = `宜蘭縣立大同國中・${data.me || ''}（${isAdmin() ? '管理者' : '只能瀏覽'}）`;
+  const f = data.field, ps = data.plants, shown = ps.filter(p => !p.hidden);
   $('stField').textContent = f ? f.year + ' 學年度' : '尚未開田';
+  $('stShown').textContent = shown.length;
+  $('stRoles').textContent = ['student', 'staff', 'alumni'].map(r => shown.filter(p => p.role === r).length).join('／');
+  const due = shown.filter(p => (new Date(data.now || Date.now()) - new Date(p.planted_at)) / 864e5 >= 14);
+  const cared = due.filter(p => p.last_tended_at && idleDays(p) <= 14).length;
+  $('stCare').textContent = due.length ? `${Math.round(cared / due.length * 100)}%（${cared}/${due.length}）` : '還沒到';
+  $('stHelp').textContent = shown.reduce((a, p) => a + (p.helped || 0), 0) + ' 次';
+  const counts = [0, 0, 0, 0, 0]; shown.forEach(p => counts[stageOf(p.tend_count)]++);
+  const mx = Math.max(1, ...counts);
+  $('bars').innerHTML = STAGES.map((s, i) => `<div><span>${s}</span><i style="width:${counts[i] / mx * 100}%;opacity:${0.45 + i * 0.13}"></i><b>${counts[i]}</b></div>`).join('');
+  const idle = shown.filter(p => idleDays(p) >= 21).sort((a, b) => idleDays(b) - idleDays(a));
+  $('careList').innerHTML = idle.slice(0, 12).map(p => `<li><span><b style="color:var(--red)">${acct(p.seq)}</b> ${esc(p.name)} <span class="hint">${ROLE[p.role] || ''} ${esc(p.group)}</span></span><span class="tag warn">${idleDays(p)} 天</span></li>`).join('') || '<li class="hint">目前沒有。</li>';
+  $('repN').hidden = !data.reports.length; $('repN').textContent = data.reports.length;
   $('open').checked = !!(f && f.plant_open);
   $('words').value = (data.words || []).join('\n');
-  const ps = data.plants, shown = ps.filter(p => !p.hidden);
-  $('stShown').textContent = shown.length;
-  $('stHidden').textContent = ps.length - shown.length;
-  $('stRoles').textContent = ['student', 'staff', 'alumni'].map(r => shown.filter(p => p.role === r).length).join('／');
-  drawRows();
+  $('users').innerHTML = data.users.map(u => `<li><span>${esc(u.username)} <span class="tag">${u.role === 'admin' ? '管理者' : '只能瀏覽'}</span></span>${u.username === data.me ? '<span class="hint">（我）</span>' : `<button class="small danger" data-del-user="${u.id}">移除</button>`}</li>`).join('');
+  drawRows(); drawReports();
+}
+function flagged(p) { return data.reports.find(r => r.plant_id === p.id); }
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), fr = $('fRole').value, fs = $('fState').value;
+  return data.plants.filter(p => (!fr || p.role === fr) &&
+    (!fs || (fs === 'care' && !p.hidden && idleDays(p) >= 21) || (fs === 'flag' && flagged(p)) || (fs === 'hid' && p.hidden)) &&
+    (!q || [acct(p.seq), p.seq, p.name, p.group, p.wish, p.habit].join(' ').toLowerCase().includes(q)));
 }
 function drawRows() {
-  const q = $('q').value.trim().toLowerCase(), fr = $('fRole').value;
-  const rows = data.plants.filter(p => (!fr || p.role === fr) && (!q || [acct(p.seq), p.seq, p.name, p.group, p.wish, p.habit].join(' ').toLowerCase().includes(q)));
-  $('rows').innerHTML = rows.map(p => {
-    const d = new Date(p.planted_at);
-    return `<tr class="${p.hidden ? 'hid' : ''}"><td class="no">${acct(p.seq)}</td><td>${esc(p.name)}</td>
-      <td><span class="tag">${ROLE[p.role] || ''}</span> ${esc(p.group)}</td><td>${esc(p.wish)}</td><td>${esc(p.habit)}</td>
-      <td>${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</td>
-      <td>${p.tend_count} 次${p.last_tended_at ? `<br><small class="hint">最近 ${new Date(p.last_tended_at).getMonth() + 1}/${new Date(p.last_tended_at).getDate()}</small>` : ''}</td>
-      <td class="ops">${p.hidden ? `<button class="small" data-act="show" data-id="${p.id}">復原</button>` : `<button class="small danger" data-act="hide" data-id="${p.id}">刪除</button>`}
-      <button class="small" data-act="pw" data-id="${p.id}" data-seq="${p.seq}">重設密碼</button>
-      <button class="small" data-act="shift" data-id="${p.id}" data-seq="${p.seq}" title="測試用：讓這株小米的時間往前推 14 天">快轉 14 天</button></td></tr>`;
-  }).join('') || '<tr><td colspan="8" class="hint">還沒有小米。</td></tr>';
+  const admin = isAdmin();
+  $('rows').innerHTML = filtered().map(p => {
+    const idle = idleDays(p), fl = flagged(p);
+    return `<tr class="${p.hidden ? 'hid' : ''}"><td class="no">${acct(p.seq)}</td><td>${esc(p.name)}${fl ? '<br><span class="tag flag">有回報</span>' : ''}${p.hidden ? '<br><span class="tag">已刪除</span>' : ''}</td>
+      <td><span class="tag">${ROLE[p.role] || ''}</span><br>${esc(p.group)}</td>
+      <td class="w"><b>${esc(p.wish)}</b><span>${esc(p.habit)}</span></td>
+      <td>${STAGES[stageOf(p.tend_count)]}<br><span class="hint">照顧 ${p.tend_count} 次</span></td>
+      <td>${p.last_tended_at ? md(p.last_tended_at) : '還沒'}${!p.hidden && idle >= 21 ? `<br><span class="tag warn">${idle} 天沒照顧</span>` : ''}</td>
+      <td><span class="hint">被幫 ${p.helped || 0}<br>幫人 ${p.helped_others || 0}</span></td>
+      <td class="ops">${admin ? `${p.hidden ? `<button class="small" data-act="show" data-id="${p.id}">復原</button>` : `<button class="small danger" data-act="hide" data-id="${p.id}">刪除</button>`}
+        <button class="small" data-act="pw" data-id="${p.id}" data-seq="${p.seq}">重設密碼</button>
+        <button class="small" data-act="shift" data-id="${p.id}" data-seq="${p.seq}" title="測試用">快轉 14 天</button>` : '<span class="hint">—</span>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="hint">沒有符合的小米。</td></tr>';
 }
-$('rows').addEventListener('click', async e => {
+function drawReports() {
+  const admin = isAdmin();
+  $('repList').innerHTML = data.reports.map(r => {
+    const p = data.plants.find(x => x.id === r.plant_id); if (!p) return '';
+    return `<div class="rep"><div><b style="color:var(--red)">${acct(p.seq)}</b>　${esc(p.name)} <span class="hint">${ROLE[p.role] || ''} ${esc(p.group)}</span></div>
+      <div class="w">${esc(p.wish)}</div><div style="color:var(--green)">${esc(p.habit)}</div>
+      <div class="hint">回報原因：${(r.reasons || []).map(esc).join('、')}・${r.n} 人回報・最近 ${md(r.last)}</div>
+      ${admin ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="small danger" data-act="hide" data-id="${p.id}">刪除這株小米</button><button class="small" data-act="ok" data-id="${p.id}">內容沒問題</button></div>` : ''}</div>`;
+  }).join('') || '<p class="hint">目前沒有待處理的回報。</p>';
+}
+document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
-  const id = +b.dataset.id;
-  if (b.dataset.act === 'hide') {
-    if (!confirm('確定要刪除這株小米嗎？刪除後田裡就看不到它，主人也無法登入。之後可以按「復原」。')) return;
+  const id = +b.dataset.id, act = b.dataset.act;
+  if (act === 'hide') {
+    if (!confirm('確定要刪除這株小米嗎？刪除後田裡就看不到它，主人也無法登入。之後可以在「所有小米」按「復原」。')) return;
     await rpc('mf_admin_hide', { p_token: token, p_id: id, p_hidden: true });
-  } else if (b.dataset.act === 'show') {
-    await rpc('mf_admin_hide', { p_token: token, p_id: id, p_hidden: false });
-  } else if (b.dataset.act === 'shift') {
-    if (!confirm(`測試用：把 ${acct(b.dataset.seq)} 的種下與照顧時間都往前推 14 天，這樣就能馬上試除草、看雜草。正式使用時請不要按。確定嗎？`)) return;
+  } else if (act === 'show') await rpc('mf_admin_hide', { p_token: token, p_id: id, p_hidden: false });
+  else if (act === 'ok') await rpc('mf_admin_resolve', { p_token: token, p_plant_id: id });
+  else if (act === 'shift') {
+    if (!confirm(`測試用：把 ${acct(b.dataset.seq)} 的時間往前推 14 天，正式使用時請不要按。確定嗎？`)) return;
     await rpc('mf_admin_shift', { p_token: token, p_id: id, p_days: 14 });
-  } else {
+  } else if (act === 'pw') {
     const pw = prompt(`幫 ${acct(b.dataset.seq)} 設一組新密碼（4 到 20 個字），再告訴主人：`);
     if (pw === null) return;
     const r = await rpc('mf_admin_reset_password', { p_token: token, p_id: id, p_new: pw });
@@ -189,8 +281,20 @@ $('rows').addEventListener('click', async e => {
   }
   refresh();
 });
-$('q').oninput = drawRows; $('fRole').onchange = drawRows; $('reload').onclick = refresh;
-
+$('users').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-del-user]'); if (!b) return;
+  if (!confirm('確定要移除這個帳號嗎？')) return;
+  await rpc('mf_admin_remove_user', { p_token: token, p_id: +b.dataset.delUser }); refresh();
+});
+$('q').oninput = drawRows; $('fRole').onchange = drawRows; $('fState').onchange = drawRows; $('reload').onclick = refresh;
+$('csv').onclick = () => {
+  const head = ['編號', '姓名', '身分', '年級或備註', '我想成為', '習慣', '生長階段', '照顧次數', '最近照顧', '幾天沒照顧', '被幫拔草', '幫人拔草', '狀態'];
+  const rows = filtered().map(p => [acct(p.seq), p.name, ROLE[p.role] || '', p.group, p.wish, p.habit, STAGES[stageOf(p.tend_count)], p.tend_count,
+    p.last_tended_at ? md(p.last_tended_at) : '', idleDays(p), p.helped || 0, p.helped_others || 0, p.hidden ? '已刪除' : '']);
+  const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `小米田名單_${data.field ? data.field.year : ''}.csv`; a.click();
+};
 $('sGo').onclick = async () => {
   const u = $('sUser').value.trim(), p = $('sPw').value, c = $('sCode').value.trim(), y = parseInt($('sYear').value, 10);
   if (u.length < 2) return $('eS').textContent = '帳號至少 2 個字。';
@@ -213,15 +317,26 @@ $('saveSet').onclick = async () => {
   const code = $('code').value.trim();
   if (code && code.length < 4) return $('eSet').textContent = '種子碼至少 4 個字。';
   const r = await rpc('mf_admin_settings', { p_token: token, p_code: code || null, p_open: $('open').checked });
-  $('eSet').className = r.ok ? 'err ok' : 'err';
-  $('eSet').textContent = r.ok ? (code ? '已儲存，新的種子碼開始生效。' : '已儲存。') : '儲存失敗，請重新登入。';
+  $('eSet').className = r.ok ? 'err ok' : 'err'; $('eSet').textContent = r.ok ? (code ? '已儲存，新的種子碼開始生效。' : '已儲存。') : '儲存失敗，請重新登入。';
   $('code').value = ''; refresh();
 };
 $('saveW').onclick = async () => {
   const words = $('words').value.split(/[\n,，、]/).map(s => s.trim()).filter(Boolean);
   const r = await rpc('mf_admin_set_words', { p_token: token, p_words: words });
-  $('eW').className = r.ok ? 'err ok' : 'err';
-  $('eW').textContent = r.ok ? `已儲存 ${r.count} 個字詞。` : '儲存失敗，請重新登入。';
+  $('eW').className = r.ok ? 'err ok' : 'err'; $('eW').textContent = r.ok ? `已儲存 ${r.count} 個字詞。` : '儲存失敗，請重新登入。';
+};
+$('savePw').onclick = async () => {
+  if ($('pNew').value.length < 8) return $('eP').textContent = '新密碼至少 8 個字。';
+  const r = await rpc('mf_admin_change_password', { p_token: token, p_old: $('pOld').value, p_new: $('pNew').value });
+  $('eP').className = r.ok ? 'err ok' : 'err'; $('eP').textContent = r.ok ? '密碼已更改。' : (r.error === 'wrong' ? '目前的密碼不對。' : '更改失敗。');
+  if (r.ok) { $('pOld').value = ''; $('pNew').value = ''; }
+};
+$('addU').onclick = async () => {
+  const u = $('uName').value.trim(), p = $('uPw').value;
+  if (u.length < 2 || p.length < 8) return $('eU').textContent = '帳號至少 2 個字、密碼至少 8 個字。';
+  const r = await rpc('mf_admin_add_user', { p_token: token, p_user: u, p_pass: p, p_role: $('uRole').value });
+  $('eU').className = r.ok ? 'err ok' : 'err'; $('eU').textContent = r.ok ? '已新增帳號，請把帳號密碼交給對方。' : (r.error === 'exists' ? '這個帳號已經有人用了。' : '新增失敗。');
+  if (r.ok) { $('uName').value = ''; $('uPw').value = ''; refresh(); }
 };
 $('out').onclick = async () => { try { await rpc('mf_admin_logout', { p_token: token }); } catch (e) {} ss.del('mf_admin'); token = null; show('vLogin'); };
 boot();
