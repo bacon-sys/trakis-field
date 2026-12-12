@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smgatu 小米田｜宜蘭縣立大同國中</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -201,7 +201,7 @@ body.screen .title h1{font-size:2rem}body.screen .count b{font-size:2.4rem}
       <label class="f" for="fHabit">為了成為這樣的人，我要培養的一個習慣</label>
       <input type="text" id="fHabit" maxlength="40" placeholder="例如：每天睡前讀 10 分鐘書">
       <div class="counter"><span id="ch">0</span> / 40</div>
-      <div class="lock"><span>🌾</span><span>這兩句會寫在你的小米上，全校都看得到，但不會顯示你的名字。</span></div>
+      <div class="lock"><span>🌾</span><span>這兩句會寫在你的小米上，全校都看得到，但不會顯示你的名字。請不要寫下能認出你的資訊，例如名字、班級、綽號。</span></div>
       <div class="err" id="e3"></div>
       <div class="row"><button class="ghost" data-back>上一步</button><button class="primary" id="n3">下一步</button></div>
     </section>
@@ -254,10 +254,10 @@ body.screen .title h1{font-size:2rem}body.screen .count b{font-size:2.4rem}
       <button class="primary" id="btnHarvest" hidden>收成<small>寫下這一年的收穫</small></button>
       <button id="btnCard" hidden>收成卡<small>看看這一年，可以列印</small></button>
     </div>
-    <div class="switch"><span>公開我的照顧紀錄<br><small style="color:var(--ink2)">打開後，別人點你的小米會看到你的除草紀錄（一樣不顯示名字）</small></span>
-      <label class="tog"><input type="checkbox" id="mePublic"><span></span></label></div>
-    <div class="lab" style="margin-top:16px">我的照顧紀錄</div>
-    <ul class="logs" id="meLogs"></ul>
+    <div class="switch"><span><span id="pubLab">公開我的照顧紀錄</span><br><small style="color:var(--ink2)" id="pubDesc">打開後，別人點你的小米會看到你的除草紀錄（一樣不顯示名字）</small></span>
+      <label class="tog"><input type="checkbox" id="mePublic" role="switch" aria-labelledby="pubLab" aria-describedby="pubDesc"><span></span></label></div>
+    <div class="lab" style="margin-top:16px" id="meLogsHead">我的照顧紀錄</div>
+    <ul class="logs" id="meLogs"></ul><button class="ghost" id="meLogsMore" hidden style="margin-top:6px">看全部</button>
     <div class="row"><button class="ghost" id="meOut">登出</button><button id="meGo">去看我的小米</button></div>
   </div>
 </div>
@@ -299,10 +299,9 @@ body.screen .title h1{font-size:2rem}body.screen .count b{font-size:2.4rem}
   <div class="panel">
     <button class="x" data-close aria-label="關閉">×</button>
     <h2>找一株小米</h2>
-    <label class="f" for="fNo">小米編號</label>
-    <div class="acct"><span>trakis</span><input type="text" id="fNo" inputmode="numeric" pattern="[0-9]*" placeholder="07"></div>
+    <p class="hint">田裡的小米不顯示名字，也不顯示編號。隨機去看看同伴的期許吧！</p>
     <div class="err" id="eF"></div>
-    <div class="row"><button class="ghost" id="fRand">隨機看一株</button><button class="primary" id="fGo">前往</button></div>
+    <div class="row"><button class="ghost" id="fMine" hidden>去看我的小米</button><button class="primary" id="fRand">隨機看一株</button></div>
   </div>
 </div>
 
@@ -316,7 +315,7 @@ body.screen .title h1{font-size:2rem}body.screen .count b{font-size:2.4rem}
     <label class="f" for="hThanks">我想感謝誰？為什麼？（可以不寫）</label>
     <input type="text" id="hThanks" maxlength="80" placeholder="例如：謝謝媽媽每天提醒我">
     <div class="err" id="eHv"></div>
-    <div class="row"><button class="primary" id="hGo">收成</button></div>
+    <div class="row"><button class="ghost" id="hBack" hidden>再改一下</button><button class="primary" id="hGo">收成</button></div>
   </div>
 </div>
 <div class="sheet" id="sheet"><div class="sheetbar"><button class="primary" onclick="print()">列印收成卡</button><button id="sheetX">關閉</button></div><div id="sheetBody"></div></div>
@@ -384,6 +383,7 @@ const ERR = {
 };
 const $ = id => document.getElementById(id);
 const fmt = d => { d = new Date(d); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; };
+const fmtT = d => { d = new Date(d); const h = d.getHours(); return `${fmt(d)}${h < 12 ? '上午' : '下午'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ===== 場景 ===== */
@@ -803,7 +803,7 @@ canvas.addEventListener('pointerup', e => {
   if (hit) select(hit.object.userData.seq, false); else closeCard();
 });
 
-let selected = null, field = null, me = null;
+let selected = null, field = null, me = null, lastYears = [];
 function select(seq, doFly = true) {
   const p = plants.get(seq); if (!p) return false;
   if (grab && grab.seq !== seq) grab = null;
@@ -818,7 +818,7 @@ function select(seq, doFly = true) {
 function renderCard() {
   const p = plants.get(selected); if (!p) return;
   const d = p.data, mine = me && me.seq === selected, w = weedsOf(d);
-  $('cNo').textContent = account(selected);
+  $('cNo').textContent = mine ? account(selected) : '同伴的小米';
   $('cStage').textContent = STAGES[stageOf(d.tend_count)];
   $('cMine').style.display = mine ? '' : 'none';
   $('cWish').textContent = d.wish; $('cHabit').textContent = d.habit;
@@ -872,7 +872,7 @@ $('cHelp').addEventListener('click', async e => {
     if (!r.ok) { $('eH').textContent = ERR[r.error] || ERR.net; grab = null; return; }
     const p = plants.get(seq); p.data.helped = (p.data.helped || 0) + 1;
     grab = null; pullClump(p, clump); renderCard();
-    toast(`你幫 ${account(seq)} 拔起了一株草`);
+    toast('你幫這株小米拔起了一株草');
   } catch (err) { $('eH').textContent = ERR.net; b.disabled = false; }
 });
 async function loadPublicLogs(seq) {
@@ -902,7 +902,7 @@ async function load(first) {
   if (res.now) timeOffset = new Date(res.now).getTime() - Date.now();
   field = res.field; field.status = field.status || 'growing'; $('fieldName').textContent = field.name;
   readOnly = !field.is_current || field.status === 'closed';
-  renderSeason(res.years || []);
+  lastYears = res.years || []; renderSeason(lastYears);
   buildField(stripCount(res.max_seq));
   const seen = new Set();
   res.plants.forEach(d => { seen.add(d.seq); const old = plants.get(d.seq); if (!old) addPlant(d, !first); else updatePlant(old, d); });
@@ -915,6 +915,7 @@ async function load(first) {
 function updateMark() {
   mark.visible = !!(me && plants.get(me.seq));
   $('mineLab').textContent = me ? '我的小米' : '登入照顧';
+  if (field) renderSeason(lastYears);
   $('mineDot').style.display = me && (me.unseen > 0 || (me.canTend && !me.harvested_at && me.field_status === 'growing') || (me.field_status === 'harvest' && !me.harvested_at)) ? 'block' : 'none';
 }
 async function refreshMe() {
@@ -934,7 +935,7 @@ const open = id => $(id).style.display = 'flex', close = id => $(id).style.displ
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.mask').style.display = 'none');
 document.querySelectorAll('.mask').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m && m.id !== 'mPlant') m.style.display = 'none'; }));
 const digits = el => el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 4); });
-digits($('lNo')); digits($('fNo'));
+digits($('lNo'));
 
 let step = 1, role = '';
 function showStep(n) {
@@ -1036,7 +1037,7 @@ function renderMe() {
   const rec = plants.get(me.seq), w = rec ? weedsOf(rec.data) : 0;
   const s = $('meStatus');
   if (me.canTend) { s.className = 'status'; s.textContent = w ? `你的小米旁邊長了 ${w} 株雜草，回來照顧吧！` : '可以照顧小米了，回顧一下這兩週的習慣吧。'; }
-  else { s.className = 'status wait'; s.textContent = me.tend_count ? `這次已經照顧好了。下次可以照顧的時間：${fmt(me.can_tend_at)} 之後。` : `剛種下的小米要先讓它長兩週。第一次除草：${fmt(me.can_tend_at)} 之後。`; }
+  else { s.className = 'status wait'; s.textContent = me.tend_count ? `這次已經照顧好了。下次可以照顧的時間：${fmtT(me.can_tend_at)} 之後。` : `剛種下的小米要先讓它長兩週。第一次除草：${fmtT(me.can_tend_at)} 之後。`; }
   const hv = me.field_status === 'harvest' || me.field_status === 'closed' || me.harvested_at;
   ['btnTend', 'btnComb'].forEach(b => $(b).hidden = !!hv);
   $('btnHarvest').hidden = !(me.field_status === 'harvest' && !me.harvested_at);
@@ -1045,14 +1046,22 @@ function renderMe() {
   else if (me.field_status === 'harvest') { s.className = 'status'; s.textContent = '收成季到了！寫下這一年的收穫，就能拿到你的收成卡。'; }
   $('btnTend').disabled = !me.canTend;
   $('btnComb').disabled = !(me.canTend && me.can_comb);
-  $('btnComb').querySelector('small').textContent = me.can_comb ? '把期許聚焦得更清楚' : (me.tend_count < 1 ? '先除一次草才能梳苗' : `${fmt(me.comb_at)} 之後可以再梳`);
+  $('btnComb').querySelector('small').textContent = me.can_comb ? '把期許聚焦得更清楚' : (me.tend_count < 1 ? '先除一次草才能梳苗' : `${fmtT(me.comb_at)} 之後可以再梳`);
   $('mePublic').checked = !!me.logs_public;
   const unseen = me.helps.filter(h => !h.seen);
   $('meCheer').innerHTML = me.helps.length ? `<div class="cheer"><b>${unseen.length ? `有 ${unseen.length} 位同伴新幫你拔了草` : `同伴一共幫你拔過 ${me.helps.length} 次草`}</b>` +
     (unseen.length ? unseen : me.helps.slice(0, 3)).slice(0, 5).map(h => `<div>「${PHRASES[h.phrase] || ''}」<span style="color:var(--ink2);font-size:.85rem">${fmt(h.at)}</span></div>`).join('') + '</div>' : '';
   if (unseen.length) rpc('mf_seen_helps', { p_token: me.token }).then(() => { me.helps.forEach(h => h.seen = true); me.unseen = 0; updateMark(); }).catch(() => {});
-  $('meLogs').innerHTML = me.logs.length ? me.logs.slice(0, 6).map(logLine).join('') : '<li style="color:var(--ink2)">還沒有紀錄。</li>';
+  renderLogs();
 }
+let logsAll = false;
+function renderLogs() {
+  const L = me.logs, n = L.length;
+  $('meLogsHead').textContent = n > 6 && !logsAll ? `我的照顧紀錄（最近 6 筆，共 ${n} 筆）` : `我的照顧紀錄${n ? `（共 ${n} 筆）` : ''}`;
+  $('meLogs').innerHTML = n ? (logsAll ? L : L.slice(0, 6)).map(logLine).join('') : '<li style="color:var(--ink2)">還沒有紀錄。</li>';
+  $('meLogsMore').hidden = n <= 6; $('meLogsMore').textContent = logsAll ? '只看最近 6 筆' : `看全部 ${n} 筆`;
+}
+$('meLogsMore').onclick = () => { logsAll = !logsAll; renderLogs(); };
 $('mePublic').onchange = async () => {
   try { const r = await rpc('mf_set_public', { p_token: me.token, p_public: $('mePublic').checked }); if (r.ok) { me.logs_public = $('mePublic').checked; toast(me.logs_public ? '照顧紀錄已公開' : '照顧紀錄只有自己看得到'); await load(false); } }
   catch (e) { toast(ERR.net); }
@@ -1080,8 +1089,8 @@ $('tGo').onclick = async () => {
   $('tGo').disabled = true;
   try {
     const r = await rpc('mf_tend', { p_token: me.token, p_level: tLevel, p_obstacle: obstacle, p_note: $('tNote').value });
-    if (!r.ok) { $('eT').textContent = r.error === 'too_soon' ? `下次可以照顧的時間：${fmt(r.can_tend_at)} 之後。` : (ERR[r.error] || ERR.net); return; }
-    close('mTend'); await afterCare('除草完成，小米又長大了一點。');
+    if (!r.ok) { $('eT').textContent = r.error === 'too_soon' ? `下次可以照顧的時間：${fmtT(r.can_tend_at)} 之後。` : (ERR[r.error] || ERR.net); return; }
+    close('mTend'); await afterCare('除草完成');
   } catch (e) { $('eT').textContent = ERR.net; } finally { $('tGo').disabled = false; }
 };
 $('btnComb').onclick = () => { $('bWish').value = me.wish; $('bHabit').value = me.habit; $('bNote').value = ''; $('eB').textContent = ''; close('mMe'); open('mComb'); };
@@ -1091,22 +1100,23 @@ $('bGo').onclick = async () => {
   $('bGo').disabled = true;
   try {
     const r = await rpc('mf_comb', { p_token: me.token, p_wish: $('bWish').value, p_habit: $('bHabit').value, p_note: $('bNote').value });
-    if (!r.ok) { $('eB').textContent = r.error === 'too_soon' ? `下次可以照顧的時間：${fmt(r.can_tend_at)} 之後。` : (ERR[r.error] || ERR.net); return; }
-    close('mComb'); await afterCare('梳苗完成，小米站得更穩了。');
+    if (!r.ok) { $('eB').textContent = r.error === 'too_soon' ? `下次可以照顧的時間：${fmtT(r.can_tend_at)} 之後。` : (ERR[r.error] || ERR.net); return; }
+    close('mComb'); await afterCare('梳苗完成');
   } catch (e) { $('eB').textContent = ERR.net; } finally { $('bGo').disabled = false; }
 };
 async function afterCare(msg) {
+  const before = stageOf(me.tend_count);
   const rec = plants.get(me.seq);
   if (rec && rec.weeds) [...rec.weeds.children].forEach((c, i) => setTimeout(() => pullClump(rec, c), i * 180));
   await new Promise(r => setTimeout(r, rec && rec.weeds ? 700 : 0));
   await load(false); await refreshMe();
-  toast(msg); select(me.seq);
+  const now = me ? stageOf(me.tend_count) : before;
+  toast(now > before ? `${msg}，小米長到「${STAGES[now]}」了！` : now === 4 ? `${msg}，謝謝你持續照顧小米。` : `${msg}，再照顧 ${STAGE_AT[now + 1] - me.tend_count} 次會長到「${STAGES[now + 1]}」。`); select(me.seq);
 }
 
-$('btnFind').onclick = () => { $('eF').textContent = ''; open('mFind'); setTimeout(() => $('fNo').focus(), 50); };
-$('fGo').onclick = () => { const s = parseInt($('fNo').value, 10); if (!select(s)) return $('eF').textContent = '找不到這個編號的小米。'; close('mFind'); };
-$('fNo').addEventListener('keydown', e => { if (e.key === 'Enter') $('fGo').click(); });
-$('fRand').onclick = () => { const k = [...plants.keys()]; if (!k.length) return $('eF').textContent = '田裡還沒有小米。'; close('mFind'); select(k[Math.floor(Math.random() * k.length)]); };
+$('btnFind').onclick = () => { $('eF').textContent = ''; $('fMine').hidden = !(me && plants.get(me.seq)); open('mFind'); };
+$('fMine').onclick = () => { close('mFind'); if (me) select(me.seq); };
+$('fRand').onclick = () => { const k = [...plants.keys()].filter(s => !me || s !== me.seq || plants.size === 1); if (!k.length) return $('eF').textContent = '田裡還沒有小米。'; close('mFind'); select(k[Math.floor(Math.random() * k.length)]); };
 
 /* ===== 迴圈 ===== */
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.8 ? 55 : 42; camera.updateProjectionMatrix(); }
@@ -1222,7 +1232,7 @@ function renderSeason(years) {
   } else sel.hidden = true;
   let msg = '';
   if (!field.is_current) msg = `你正在看 ${field.year} 學年度的小米田，這片田已經收成完畢。`;
-  else if (field.status === 'harvest') msg = '收成季到了！登入後到「我的小米」寫下這一年的收穫。';
+  else if (field.status === 'harvest') msg = !me ? '收成季到了！登入後到「我的小米」寫下這一年的收穫。' : me.harvested_at ? '你已經收成了，到「我的小米」看看你的收成卡。' : '收成季到了！到「我的小米」寫下這一年的收穫。';
   else if (field.status === 'closed') msg = '這片小米田已經收成完畢，謝謝大家這一年的照顧。';
   $('season').textContent = msg; $('season').style.display = msg ? 'block' : 'none';
   $('btnPlant').hidden = readOnly || field.status !== 'growing' || !field.plant_open;
@@ -1237,10 +1247,14 @@ $('yearSel').onchange = async () => {
 };
 
 /* --- 收成 --- */
-$('btnHarvest').onclick = () => { $('hText').value = ''; $('hThanks').value = ''; $('eHv').textContent = ''; close('mMe'); open('mHarvest'); };
+function hvReset() { hvSure = false; $('hGo').textContent = '收成'; $('hBack').hidden = true; $('eHv').textContent = ''; }
+let hvSure = false;
+$('hBack').onclick = hvReset; ['hText', 'hThanks'].forEach(i => $(i).addEventListener('input', () => { if (hvSure) hvReset(); }));
+$('btnHarvest').onclick = () => { $('hText').value = ''; $('hThanks').value = ''; hvReset(); close('mMe'); open('mHarvest'); };
 $('hGo').onclick = async () => {
   const tx = $('hText').value.trim();
   if (tx.length < 2) return $('eHv').textContent = '請寫下這一年的收穫。';
+  if (!hvSure) { hvSure = true; $('eHv').textContent = '送出後就不能再修改了。請再讀一次，確定沒問題再按「確定送出」。'; $('hGo').textContent = '確定送出'; $('hBack').hidden = false; return; }
   $('hGo').disabled = true;
   try {
     const r = await rpc('mf_harvest', { p_token: me.token, p_text: tx, p_thanks: $('hThanks').value });
@@ -1265,7 +1279,7 @@ function harvestCardHTML(c) {
   return `<div class="hc"><h3><span>Smgatu</span> 小米田・收成卡</h3>
   <div class="sub">${esc(c.year)} 學年度　${account(c.seq)}　${esc(c.name || '')}${c.group ? '（' + esc(c.group) + '）' : ''}</div>
   <div class="wb"><small>我想成為</small><p class="w">${esc(c.wish)}</p><small>我培養的習慣</small><p class="h">${esc(c.habit)}</p></div>
-  <div class="st"><div><small>種下</small><b>${d(c.planted_at)}</b></div><div><small>照顧次數</small><b>${c.tend_count} 次</b></div><div><small>長到</small><b>${STAGES[stageOf(c.tend_count)]}</b></div><div><small>同伴幫我拔草／我幫別人</small><b>${(c.helps || []).length}／${c.helped_others || 0}</b></div></div>
+  <div class="st"><div><small>種下</small><b>${d(c.planted_at)}</b></div><div><small>照顧次數</small><b>${c.tend_count} 次</b></div><div><small>長到</small><b>${STAGES[stageOf(c.tend_count)]}</b></div><div><small>互助拔草</small><b>${(c.helps || []).length}／${c.helped_others || 0}</b><small>同伴幫我／我幫別人</small></div></div>
   <h4>這一年的除草紀錄（越高代表習慣做得越好）</h4>
   ${weeds.length ? `<svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}">${bars}</svg>` : '<p class="hint">這一年沒有除草紀錄。</p>'}
   <div class="two"><div><h4>擋住我的雜草</h4>${topObs.length ? '<ul>' + topObs.map(([k, v]) => `<li>${esc(k)}（${v} 次）</li>`).join('') + '</ul>' : '<p>沒有記錄到雜草。</p>'}</div>
@@ -1372,7 +1386,7 @@ function enterScreen() {
     const keys = [...plants.keys()]; if (!keys.length) { cap.style.opacity = 0; return; }
     const seq = keys[Math.floor(Math.random() * keys.length)], p = plants.get(seq);
     cap.style.opacity = 0;
-    setTimeout(() => { cap.innerHTML = `<div class="n">${account(seq)}・${STAGES[p.stage]}</div><div class="w">${esc(p.data.wish)}</div><div class="h">${esc(p.data.habit)}</div>`; cap.style.opacity = 1; }, 800);
+    setTimeout(() => { cap.innerHTML = `<div class="n">${STAGES[p.stage]}</div><div class="w">${esc(p.data.wish)}</div><div class="h">${esc(p.data.habit)}</div>`; cap.style.opacity = 1; }, 800);
     flyTo(p.holder.position, 18, [0.9, 1.6, 2.9, 4.0, 4.1][p.stage]);
   };
   next(); screenTimer = setInterval(next, 10000);

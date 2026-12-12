@@ -236,7 +236,7 @@ function harvestCardHTML(c) {
   return `<div class="hc"><h3><span>Smgatu</span> 小米田・收成卡</h3>
   <div class="sub">${esc(c.year)} 學年度　${account(c.seq)}　${esc(c.name || '')}${c.group ? '（' + esc(c.group) + '）' : ''}</div>
   <div class="wb"><small>我想成為</small><p class="w">${esc(c.wish)}</p><small>我培養的習慣</small><p class="h">${esc(c.habit)}</p></div>
-  <div class="st"><div><small>種下</small><b>${d(c.planted_at)}</b></div><div><small>照顧次數</small><b>${c.tend_count} 次</b></div><div><small>長到</small><b>${STAGES[stageOf(c.tend_count)]}</b></div><div><small>同伴幫我拔草／我幫別人</small><b>${(c.helps || []).length}／${c.helped_others || 0}</b></div></div>
+  <div class="st"><div><small>種下</small><b>${d(c.planted_at)}</b></div><div><small>照顧次數</small><b>${c.tend_count} 次</b></div><div><small>長到</small><b>${STAGES[stageOf(c.tend_count)]}</b></div><div><small>互助拔草</small><b>${(c.helps || []).length}／${c.helped_others || 0}</b><small>同伴幫我／我幫別人</small></div></div>
   <h4>這一年的除草紀錄（越高代表習慣做得越好）</h4>
   ${weeds.length ? `<svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}">${bars}</svg>` : '<p class="hint">這一年沒有除草紀錄。</p>'}
   <div class="two"><div><h4>擋住我的雜草</h4>${topObs.length ? '<ul>' + topObs.map(([k, v]) => `<li>${esc(k)}（${v} 次）</li>`).join('') + '</ul>' : '<p>沒有記錄到雜草。</p>'}</div>
