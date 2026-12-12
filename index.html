@@ -94,7 +94,8 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 [hidden]{display:none!important}
 .right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 .tools{display:flex;gap:6px;pointer-events:auto}
-.tools button{min-height:40px;padding:6px 12px;font-size:.9rem;background:rgba(251,246,236,.93)}
+.tools button{min-height:40px;padding:6px 12px;font-size:.9rem;background:rgba(251,246,236,.93);white-space:nowrap}
+@media (max-width:560px){#btnDay .lbl{display:none}}
 .tools button.on{background:var(--green);border-color:var(--green);color:#fff}
 #yearSel{font:inherit;font-size:.85rem;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:2px 6px}
 .chip{display:inline-block;margin-top:6px;font-size:.85rem;background:#f6e2c2;color:#7a4b12;border-radius:8px;padding:2px 10px}
@@ -142,7 +143,7 @@ body.screen .title h1{font-size:2rem}body.screen .count b{font-size:2.4rem}
   <div class="title"><h1><span>Smgatu</span> 小米田</h1><p><span id="fieldName">宜蘭縣立大同國中</span><span class="wide">・全校的期許</span></p>
     <select id="yearSel" hidden aria-label="選擇學年度"></select><div class="chip" id="birdChip" hidden></div></div>
   <div class="right"><div class="count"><b id="count">0</b><small>株小米<span class="wide">已經種下</span></small></div>
-    <div class="tools"><button id="btnSound" title="清晨、傍晚有鳥叫，晚上有蟲鳴">🔈 聲音</button><button id="btnScreen" title="大螢幕投影">投影</button></div></div>
+    <div class="tools"><button id="btnDay" title="切換成白天的畫面" hidden>☀️<span class="lbl"> 白天</span></button><button id="btnSound" title="清晨、傍晚有鳥叫，晚上有蟲鳴">🔈 聲音</button><button id="btnScreen" title="大螢幕投影">投影</button></div></div>
 </header>
 <div class="notice" id="notice"></div>
 <div class="season" id="season"></div>
@@ -766,7 +767,7 @@ function burst(at, mat = grainMat) {
 
 /* ===== 相機 ===== */
 let fly = null;
-function flyTo(target, dist = 13, h = 1) {
+function flyTo(target, dist = 13, h = 1, done = null) {
   const dir = camera.position.clone().sub(controls.target).normalize();
   if (dir.y < 0.4) { dir.y = 0.4; dir.normalize(); }
   dist += h * 1.8;
@@ -776,7 +777,8 @@ function flyTo(target, dist = 13, h = 1) {
   const upv = new THREE.Vector3(0, 1, 0).sub(fwd.clone().multiplyScalar(fwd.y)).normalize();
   const k = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (innerWidth >= 900 ? 0.02 : 0.17);
   if (innerWidth >= 900) { const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize(); base.addScaledVector(right, dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * 0.28); }
-  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: base.clone().sub(upv.multiplyScalar(k)), p1 };
+  if (fly && fly.done) fly.done();
+  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: base.clone().sub(upv.multiplyScalar(k)), p1, done };
 }
 function overview() {
   const n = builtStrips, cz = (stripZ(0) + stripZ(n - 1)) / 2 - 4;
@@ -788,7 +790,8 @@ function overview() {
 /* ===== 點小米 ===== */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; fly = null; });
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; endFly(); });
+function endFly() { const d = fly && fly.done; fly = null; if (d) d(); }
 canvas.addEventListener('pointerup', e => {
   if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
   if (moved > 8) return;
@@ -805,9 +808,10 @@ function select(seq, doFly = true) {
   const p = plants.get(seq); if (!p) return false;
   if (grab && grab.seq !== seq) grab = null;
   selected = seq; renderCard();
-  $('card').style.display = 'block';
   ring.position.set(p.holder.position.x, p.holder.position.y + 0.03, p.holder.position.z); ring.visible = true;
-  if (doFly) flyTo(p.holder.position, 13, [0.9, 1.6, 2.9, 4.0, 4.1][p.stage]);
+  // 先把鏡頭移到小米，到了再出現資訊卡
+  if (doFly) { $('card').style.display = 'none'; flyTo(p.holder.position, 13, [0.9, 1.6, 2.9, 4.0, 4.1][p.stage], () => { if (selected === seq) $('card').style.display = 'block'; }); }
+  else $('card').style.display = 'block';
   if (p.data.logs_public) loadPublicLogs(seq); else $('cLogs').innerHTML = '';
   return true;
 }
@@ -997,8 +1001,17 @@ $('dGo').onclick = () => { close('mPlant'); if (me) setTimeout(() => select(me.s
 
 $('btnMine').onclick = async () => {
   if (!me) { $('eL').textContent = ''; open('mLogin'); setTimeout(() => $('lNo').focus(), 50); return; }
-  await refreshMe(); if (me) { renderMe(); open('mMe'); }
+  await refreshMe(); if (me) goMine();
 };
+// 先飛到自己的小米，到了再打開「我的小米」
+function goMine() {
+  renderMe();
+  const p = plants.get(me.seq);
+  if (!p) return open('mMe');
+  closeCard();
+  ring.position.set(p.holder.position.x, p.holder.position.y + 0.03, p.holder.position.z); ring.visible = true;
+  flyTo(p.holder.position, 13, [0.9, 1.6, 2.9, 4.0, 4.1][p.stage], () => { if (me) open('mMe'); });
+}
 $('lGo').onclick = async () => {
   const seq = parseInt($('lNo').value, 10), pw = $('lPw').value;
   if (!seq || seq < 1) return $('eL').textContent = '請輸入 trakis 編號的數字。';
@@ -1009,7 +1022,7 @@ $('lGo').onclick = async () => {
     if (!r.ok) { $('eL').textContent = r.error === 'locked' ? `密碼錯太多次，請 ${r.minutes} 分鐘後再試，或請管理老師重設密碼。` : (ERR[r.error] || ERR.net); return; }
     store.set('mf_token', r.token); $('lPw').value = '';
     await refreshMe(); close('mLogin');
-    if (me) { toast(`歡迎回來，${account(me.seq)}`); renderMe(); open('mMe'); }
+    if (me) { toast(`歡迎回來，${account(me.seq)}`); goMine(); }
   } catch (e) { $('eL').textContent = ERR.net; } finally { $('lGo').disabled = false; }
 };
 $('lPw').addEventListener('keydown', e => { if (e.key === 'Enter') $('lGo').click(); });
@@ -1116,7 +1129,7 @@ function frame() {
   }
   clouds.forEach((c, i) => { c.position.x += dt * (0.6 + i * 0.1); if (c.position.x > 260) c.position.x = -260; });
   birdsStep(dt, t);
-  if (fly) { fly.t = Math.min(1, fly.t + dt / 1.2); const e = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - Math.pow(-2 * fly.t + 2, 3) / 2; camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.t >= 1) fly = null; }
+  if (fly) { fly.t = Math.min(1, fly.t + dt / 1.2); const e = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - Math.pow(-2 * fly.t + 2, 3) / 2; camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.t >= 1) endFly(); }
   const n = Math.max(builtStrips, 3);
   controls.target.x = THREE.MathUtils.clamp(controls.target.x, -20, 20);
   controls.target.z = THREE.MathUtils.clamp(controls.target.z, FIELD_Z0 - 12, stripZ(n - 1) + 6);
@@ -1130,16 +1143,16 @@ const PAL = {
   dawn: { top: '#7f9cc9', mid: '#f3cfb0', hor: '#f6b88d', sun: '#ffb37a', si: 1.35, sp: [-45, 14, 25], hs: '#f0d9c8', hg: '#6d5a40', hi: 0.8, cloud: '#ffe2cf', bg: '#f3d3b6' },
   day: { top: '#8fbde0', mid: '#cfe2ec', hor: '#f2e6cf', sun: '#ffe2b8', si: 1.85, sp: [-30, 34, 30], hs: '#e4eef4', hg: '#7d6a45', hi: 1.0, cloud: '#ffffff', bg: '#dfe9ee' },
   dusk: { top: '#56659a', mid: '#eaa47a', hor: '#f3925f', sun: '#ff9450', si: 1.25, sp: [45, 12, 22], hs: '#f2c3a6', hg: '#5e4632', hi: 0.72, cloud: '#ffc6a2', bg: '#e9a07a' },
-  night: { top: '#081226', mid: '#16223f', hor: '#2a3656', sun: '#a9bde8', si: 0.55, sp: [25, 40, -20], hs: '#3a4b80', hg: '#18181e', hi: 0.5, cloud: '#3c4866', bg: '#16223f' }
+  night: { top: '#1a2b55', mid: '#33467a', hor: '#56679a', sun: '#c8d6f5', si: 1.05, sp: [25, 40, -20], hs: '#7186c0', hg: '#3c3a44', hi: 0.95, cloud: '#6a78a0', bg: '#33467a' }
 };
 const KEYS = [[0, 'night'], [4.6, 'night'], [5.4, 'dawn'], [6.6, 'dawn'], [7.4, 'day'], [16.4, 'day'], [17.2, 'dusk'], [18.2, 'dusk'], [19.0, 'night'], [24.01, 'night']];
 const stars = (() => { const n = 700, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const th = hash(i * 3.1) * Math.PI * 2, ph = 0.08 + hash(i * 7.7) * 1.3, r = 460; a[i * 3] = Math.cos(th) * Math.cos(ph) * r; a[i * 3 + 1] = Math.sin(ph) * r; a[i * 3 + 2] = Math.sin(th) * Math.cos(ph) * r; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
   const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fffbe8', size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false })); scene.add(p); return p; })();
 const moon = new THREE.Mesh(new THREE.SphereGeometry(9, 16, 12), new THREE.MeshBasicMaterial({ color: '#f6f1d6', fog: false, transparent: true, opacity: 0 })); scene.add(moon);
-let period = 'day', weights = { dawn: 0, day: 1, dusk: 0, night: 0 };
+let period = 'day', weights = { dawn: 0, day: 1, dusk: 0, night: 0 }, dayOverride = false;
 function applyTime() {
-  const forced = params.get('t');
+  const forced = dayOverride ? 'day' : params.get('t');
   let A, B, f;
   if (PAL[forced]) { A = B = PAL[forced]; f = 0; weights = { dawn: 0, day: 0, dusk: 0, night: 0 }; weights[forced] = 1; }
   else {
@@ -1159,8 +1172,14 @@ function applyTime() {
   moon.material.opacity = weights.night; moon.position.copy(sun.position).normalize().multiplyScalar(380);
   document.body.style.background = C('bg').getStyle();
   period = Object.entries(weights).sort((a, b) => b[1] - a[1])[0][0];
+  // 「白天」按鍵：清晨、傍晚、晚上才出現；按了之後可以再切回現在的時間
+  const bd = $('btnDay');
+  bd.hidden = !!PAL[params.get('t')] || (!dayOverride && period === 'day');
+  bd.innerHTML = dayOverride ? '🕒<span class="lbl"> 現在時間</span>' : '☀️<span class="lbl"> 白天</span>';
+  bd.title = dayOverride ? '回到依現在時間變化的畫面' : '切換成白天的畫面';
   Sound.update();
 }
+$('btnDay').onclick = () => { dayOverride = !dayOverride; applyTime(); toast(dayOverride ? '已切換成白天的畫面' : '回到現在時間的畫面'); };
 
 /* --- 聲音（瀏覽器規定要先按一下才能出聲） --- */
 const Sound = {
