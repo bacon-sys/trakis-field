@@ -7,49 +7,52 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{
-  --ink:#3b2a1a; --ink2:#6b5440; --paper:#fbf6ec; --paper2:#f3ead8; --line:#e2d4bb;
-  --red:#9b2c2c; --black:#2a201a; --gold:#d9a531; --green:#5f7a3e; --green2:#7f9a55;
-}
+:root{--ink:#3b2a1a;--ink2:#6b5440;--paper:#fbf6ec;--paper2:#f3ead8;--line:#e2d4bb;--red:#9b2c2c;--black:#2a201a;--gold:#d9a531;--green:#5f7a3e}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f2e3c9;font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;color:var(--ink);-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe9ee;font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;color:var(--ink);-webkit-tap-highlight-color:transparent}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.band{position:fixed;left:0;right:0;top:0;height:10px;z-index:5;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect width='20' height='10' fill='%232a201a'/%3E%3Cpath d='M10 0L20 5L10 10L0 5Z' fill='%239b2c2c'/%3E%3Cpath d='M10 3L14 5L10 7L6 5Z' fill='%23f3ead8'/%3E%3C/svg%3E") repeat-x;background-size:20px 10px}
+.band,.panel::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect width='20' height='10' fill='%232a201a'/%3E%3Cpath d='M10 0L20 5L10 10L0 5Z' fill='%239b2c2c'/%3E%3Cpath d='M10 3L14 5L10 7L6 5Z' fill='%23f3ead8'/%3E%3C/svg%3E") repeat-x;background-size:20px 10px}
+.band{position:fixed;left:0;right:0;top:0;height:10px;z-index:5}
 header{position:fixed;top:18px;left:18px;right:18px;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
-.title{background:rgba(251,246,236,.92);border:1px solid var(--line);border-radius:14px;padding:12px 18px;pointer-events:auto}
-.title h1{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:.04em}
-.title h1 span{color:var(--red)}
+.title,.count{background:rgba(251,246,236,.93);border:1px solid var(--line);border-radius:14px;pointer-events:auto}
+.title{padding:12px 18px}.title h1{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:.04em}.title h1 span{color:var(--red)}
 .title p{margin:2px 0 0;font-size:.9rem;color:var(--ink2)}
-.count{background:rgba(251,246,236,.92);border:1px solid var(--line);border-radius:14px;padding:10px 16px;text-align:right;pointer-events:auto}
-.count b{display:block;font-size:1.6rem;line-height:1.1;color:var(--green)}
-.count small{font-size:.85rem;color:var(--ink2)}
+.count{padding:10px 16px;text-align:right}.count b{display:block;font-size:1.6rem;line-height:1.1;color:var(--green)}.count small{font-size:.85rem;color:var(--ink2)}
 nav{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px)}
 button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:12px 20px;font-size:1rem;min-height:52px}
 button:active{transform:scale(.98)}
 button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:500}
 button.ghost{background:transparent;border-color:transparent}
-button:disabled{opacity:.55;cursor:default}
-.navbtn{box-shadow:0 2px 0 rgba(59,42,26,.12)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.navbtn{box-shadow:0 2px 0 rgba(59,42,26,.12);position:relative}
+.dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--gold);display:none}
 .notice{position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:4;background:#fff3d6;border:1px solid #e9c97a;color:#6a4a0e;border-radius:12px;padding:10px 16px;font-size:.95rem;max-width:calc(100% - 32px);display:none;text-align:center}
-.card{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:96px;width:min(560px,calc(100% - 24px));background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px;box-shadow:0 10px 30px rgba(59,42,26,.18);display:none}
-.card .no{font-size:.9rem;color:var(--ink2);display:flex;justify-content:space-between;align-items:center}
+.card{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:96px;width:min(580px,calc(100% - 24px));max-height:calc(100% - 210px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px;box-shadow:0 10px 30px rgba(59,42,26,.18);display:none}
+.card .no{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card .no b{font-size:1.15rem;color:var(--red);letter-spacing:.03em}
-.card .lab{font-size:.85rem;color:var(--ink2);margin:12px 0 2px}
+.pill{display:inline-block;border-radius:8px;padding:1px 10px;font-size:.85rem;background:var(--paper2);color:var(--ink2)}
+.pill.mine{background:#f6e2c2;color:#7a4b12}
+.lab{font-size:.85rem;color:var(--ink2);margin:12px 0 2px}
 .card .wish{font-size:1.25rem;line-height:1.6;margin:0}
 .card .habit{font-size:1.05rem;line-height:1.6;margin:0}
-.card .mine{display:inline-block;background:#f6e2c2;color:#7a4b12;border-radius:8px;padding:2px 10px;font-size:.85rem;margin-left:8px}
-.x{position:absolute;right:10px;top:8px;min-height:40px;padding:6px 12px;font-size:1.2rem;background:transparent;border:none;color:var(--ink2)}
+.meta{font-size:.88rem;color:var(--ink2);margin-top:10px;line-height:1.7}
+.help{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.phr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.phr button,.chips button{min-height:42px;padding:6px 12px;font-size:.95rem;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button.on{border-color:var(--red);background:#f8e8e3;color:var(--red);font-weight:500}
+.logs{list-style:none;margin:6px 0 0;padding:0}
+.logs li{border-bottom:1px solid var(--paper2);padding:6px 0;font-size:.92rem;line-height:1.6}
+.logs li span{color:var(--ink2);margin-right:6px}
+.x{position:absolute;right:10px;top:8px;min-height:40px;padding:6px 12px;font-size:1.2rem;background:transparent;border:none;color:var(--ink2);z-index:2}
 .mask{position:fixed;inset:0;z-index:10;background:rgba(42,32,26,.38);display:none;align-items:center;justify-content:center;padding:14px}
-.panel{position:relative;background:var(--paper);border-radius:20px;width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto;padding:24px 24px 20px;border-top:10px solid var(--black);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect width='20' height='10' fill='%232a201a'/%3E%3Cpath d='M10 0L20 5L10 10L0 5Z' fill='%239b2c2c'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:20px 10px;background-position:0 0;padding-top:30px}
+.panel{position:relative;background:var(--paper);border-radius:20px;width:min(580px,100%);max-height:calc(100% - 20px);overflow:auto;padding:30px 24px 20px}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:10px}
 .panel h2{margin:0 0 4px;font-size:1.35rem}
-.steps{display:flex;gap:6px;margin:8px 0 16px}
-.steps i{flex:1;height:6px;border-radius:3px;background:var(--paper2)}
-.steps i.on{background:var(--gold)}
+.steps{display:flex;gap:6px;margin:8px 0 16px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--paper2)}.steps i.on{background:var(--gold)}
 .hint{font-size:.92rem;color:var(--ink2);line-height:1.7;margin:4px 0 12px}
-label.f{display:block;font-weight:500;margin:14px 0 6px}
-input[type=text],input[type=password],input[type=number],textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;color:var(--ink);font-size:1.05rem}
+label.f,.f{display:block;font-weight:500;margin:14px 0 6px}
+input[type=text],input[type=password],textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;color:var(--ink);font-size:1.05rem}
 textarea{resize:none;line-height:1.6}
 input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .counter{font-size:.82rem;color:var(--ink2);text-align:right;margin-top:4px}
@@ -64,12 +67,28 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .seedcard{background:#f6ead2;border:2px dashed #cfae74;border-radius:16px;padding:16px;text-align:center}
 .seedcard .grain{font-size:2rem;letter-spacing:.3em;color:#c99a3a}
 .acct{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
-.acct span{padding:0 4px 0 14px;color:var(--ink2);font-size:1.05rem}
-.acct input{border:none;padding-left:4px}
-.done{text-align:center}
-.done .big{font-size:2.6rem;font-weight:700;color:var(--red);letter-spacing:.04em;margin:8px 0 0}
-.done p{line-height:1.8}
-.toast{position:fixed;z-index:12;left:50%;top:84px;transform:translateX(-50%);background:var(--black);color:#fff;border-radius:12px;padding:10px 18px;font-size:.95rem;display:none}
+.acct:focus-within{outline:2px solid var(--gold);outline-offset:1px}
+.acct span{padding:12px 10px 12px 14px;color:#7a4b12;background:#f6ead2;font-size:1.05rem;border-right:1px solid var(--line);font-weight:500}
+.acct input{border:none!important;border-radius:0!important;outline:none!important;flex:1;min-width:0}
+.done{text-align:center}.done .big{font-size:2.6rem;font-weight:700;color:var(--red);letter-spacing:.04em;margin:8px 0 0}.done p{line-height:1.8}
+.stages{display:flex;gap:4px;margin:10px 0 4px}
+.stages div{flex:1;text-align:center;font-size:.8rem;color:var(--ink2)}
+.stages div i{display:block;height:8px;border-radius:4px;background:var(--paper2);margin-bottom:4px}
+.stages div.on i{background:var(--green)}.stages div.now{color:var(--green);font-weight:700}
+.status{background:#eef3e4;border-radius:12px;padding:10px 12px;font-size:.95rem;line-height:1.7;margin-top:10px}
+.status.wait{background:var(--paper2)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.acts button{min-height:64px}
+.acts small{display:block;font-size:.8rem;opacity:.85;font-weight:400}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:.95rem}
+.tog{position:relative;width:54px;height:30px;flex:none}
+.tog input{opacity:0;width:0;height:0}
+.tog span{position:absolute;inset:0;background:#d8ccb7;border-radius:15px;transition:.2s;cursor:pointer}
+.tog span::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.tog input:checked+span{background:var(--green)}.tog input:checked+span::before{transform:translateX(24px)}
+.cheer{background:#fdf3dc;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.95rem;line-height:1.7}
+.cheer b{color:#7a4b12}
+.toast{position:fixed;z-index:12;left:50%;top:84px;transform:translateX(-50%);background:var(--black);color:#fff;border-radius:12px;padding:10px 18px;font-size:.95rem;display:none;max-width:calc(100% - 32px);text-align:center}
 .loading{position:fixed;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:1.1rem;pointer-events:none}
 @media (max-width:640px){
   html,body{font-size:17px}
@@ -95,27 +114,27 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 <nav>
   <button class="primary navbtn" id="btnPlant">播種</button>
-  <button class="navbtn" id="btnMine">登入照顧</button>
+  <button class="navbtn" id="btnMine"><span id="mineLab">登入照顧</span><i class="dot" id="mineDot"></i></button>
   <button class="navbtn" id="btnFind">找一株</button>
 </nav>
 
 <div class="card" id="card">
   <button class="x" id="cardX" aria-label="關閉">×</button>
-  <div class="no"><span><b id="cNo">trakis 01</b><span class="mine" id="cMine" style="display:none">我的小米</span></span></div>
+  <div class="no"><b id="cNo">trakis 01</b><span class="pill" id="cStage">小苗</span><span class="pill mine" id="cMine" style="display:none">我的小米</span></div>
   <div class="lab">我想成為</div>
   <p class="wish" id="cWish"></p>
   <div class="lab">我要培養的習慣</div>
   <p class="habit" id="cHabit"></p>
-  <div class="lab" id="cDate"></div>
+  <div class="meta" id="cMeta"></div>
+  <div id="cLogs"></div>
+  <div class="help" id="cHelp" style="display:none"></div>
 </div>
 
-<!-- 播種 -->
 <div class="mask" id="mPlant">
   <div class="panel">
     <button class="x" data-close aria-label="關閉">×</button>
     <h2 id="pTitle">播種</h2>
     <div class="steps" id="pSteps"><i></i><i></i><i></i><i></i></div>
-
     <section data-step="1">
       <div class="seedcard"><div class="grain">· · ·</div><div style="font-weight:500">拿出你的小米種子卡</div><div class="hint" style="margin:4px 0 0">輸入卡片上的小米種子碼</div></div>
       <label class="f" for="fCode">小米種子碼</label>
@@ -123,11 +142,10 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
       <div class="err" id="e1"></div>
       <div class="row"><button class="primary" id="n1">下一步</button></div>
     </section>
-
     <section data-step="2" hidden>
       <label class="f" for="fName">姓名</label>
       <input type="text" id="fName" maxlength="20" autocomplete="off">
-      <label class="f">身分</label>
+      <div class="f">身分</div>
       <div class="roles" id="fRoles">
         <label><input type="radio" name="role" value="student">在校學生</label>
         <label><input type="radio" name="role" value="staff">教職員</label>
@@ -139,7 +157,6 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
       <div class="err" id="e2"></div>
       <div class="row"><button class="ghost" data-back>上一步</button><button class="primary" id="n2">下一步</button></div>
     </section>
-
     <section data-step="3" hidden>
       <p class="quote">習慣不是你做了什麼，而是你想成為誰。</p>
       <label class="f" for="fWish">我想成為怎樣的人？</label>
@@ -152,9 +169,8 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
       <div class="err" id="e3"></div>
       <div class="row"><button class="ghost" data-back>上一步</button><button class="primary" id="n3">下一步</button></div>
     </section>
-
     <section data-step="4" hidden>
-      <p class="hint">種下之後，你會拿到一個 trakis 編號，那就是你的帳號。之後要回來照顧小米，就用編號和這組密碼登入。</p>
+      <p class="hint">種下之後，你會拿到一個 trakis 編號，那就是你的帳號。之後回來照顧小米，就用編號和這組密碼登入。</p>
       <label class="f" for="fPw">設定密碼（4 到 20 個字）</label>
       <input type="password" id="fPw" maxlength="20" autocomplete="new-password">
       <label class="f" for="fPw2">再輸入一次</label>
@@ -162,7 +178,6 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
       <div class="err" id="e4"></div>
       <div class="row"><button class="ghost" data-back>上一步</button><button class="primary" id="n4">種下小米</button></div>
     </section>
-
     <section data-step="5" hidden class="done">
       <div class="hint" style="margin:0">你的小米種下了</div>
       <div class="big" id="dNo">trakis 07</div>
@@ -173,14 +188,13 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
   </div>
 </div>
 
-<!-- 登入 -->
 <div class="mask" id="mLogin">
   <div class="panel">
     <button class="x" data-close aria-label="關閉">×</button>
     <h2>登入照顧小米</h2>
     <p class="hint">輸入種下時拿到的編號和你設定的密碼。</p>
-    <label class="f" for="lNo">trakis 編號</label>
-    <div class="acct"><span>trakis</span><input type="number" id="lNo" inputmode="numeric" min="1" placeholder="7"></div>
+    <label class="f" for="lNo">我的編號</label>
+    <div class="acct"><span>trakis</span><input type="text" id="lNo" inputmode="numeric" pattern="[0-9]*" placeholder="07" autocomplete="username"></div>
     <label class="f" for="lPw">密碼</label>
     <input type="password" id="lPw" maxlength="20" autocomplete="current-password">
     <div class="err" id="eL"></div>
@@ -188,24 +202,67 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
   </div>
 </div>
 
-<!-- 我的小米 -->
 <div class="mask" id="mMe">
   <div class="panel">
     <button class="x" data-close aria-label="關閉">×</button>
     <h2 id="meNo">我的小米</h2>
-    <p class="hint" id="meInfo"></p>
-    <div class="lock"><span>🌱</span><span>每兩週回來除草、梳苗，小米就會慢慢長大。照顧功能即將開放。</span></div>
-    <div class="row"><button class="ghost" id="meOut">登出</button><button class="primary" id="meGo">去看我的小米</button></div>
+    <div class="stages" id="meStages"></div>
+    <div class="hint" id="meNext" style="margin:0"></div>
+    <div class="lab">我想成為</div><div id="meWish" style="font-size:1.1rem;line-height:1.6"></div>
+    <div class="lab">我要培養的習慣</div><div id="meHabit" style="line-height:1.6"></div>
+    <div class="status" id="meStatus"></div>
+    <div id="meCheer"></div>
+    <div class="acts">
+      <button class="primary" id="btnTend">除草<small>回顧這兩週的習慣</small></button>
+      <button id="btnComb">梳苗 lmahing<small>把期許聚焦得更清楚</small></button>
+    </div>
+    <div class="switch"><span>公開我的照顧紀錄<br><small style="color:var(--ink2)">打開後，別人點你的小米會看到你的除草紀錄（一樣不顯示名字）</small></span>
+      <label class="tog"><input type="checkbox" id="mePublic"><span></span></label></div>
+    <div class="lab" style="margin-top:16px">我的照顧紀錄</div>
+    <ul class="logs" id="meLogs"></ul>
+    <div class="row"><button class="ghost" id="meOut">登出</button><button id="meGo">去看我的小米</button></div>
   </div>
 </div>
 
-<!-- 找一株 -->
+<div class="mask" id="mTend">
+  <div class="panel">
+    <button class="x" data-close aria-label="關閉">×</button>
+    <h2>除草</h2>
+    <p class="hint">誠實寫最重要。做到幾次都算照顧，小米一樣會長大。</p>
+    <div class="f">這兩週，你的習慣做得怎麼樣？</div>
+    <div class="chips" id="tLevel"></div>
+    <div class="f">是什麼雜草擋住了你？</div>
+    <div class="chips" id="tWeed"></div>
+    <input type="text" id="tWeedText" maxlength="40" placeholder="也可以自己寫" style="margin-top:8px">
+    <label class="f" for="tNote">給下兩週的自己一句話（可以不寫）</label>
+    <input type="text" id="tNote" maxlength="60">
+    <div class="err" id="eT"></div>
+    <div class="row"><button class="primary" id="tGo">拔掉雜草</button></div>
+  </div>
+</div>
+
+<div class="mask" id="mComb">
+  <div class="panel">
+    <button class="x" data-close aria-label="關閉">×</button>
+    <h2>梳苗 lmahing</h2>
+    <p class="hint">疏苗時，要拔掉多餘的苗，留下來的才長得壯。回頭看看你的期許，把它聚焦成一件最重要、做得到的事。習慣可以寫得更具體：什麼時候、做多少。</p>
+    <label class="f" for="bWish">我想成為怎樣的人？</label>
+    <textarea id="bWish" rows="2" maxlength="60"></textarea>
+    <label class="f" for="bHabit">我要培養的一個習慣</label>
+    <input type="text" id="bHabit" maxlength="40">
+    <label class="f" for="bNote">這次我調整了什麼？（可以不寫）</label>
+    <input type="text" id="bNote" maxlength="60" placeholder="例如：把「多運動」改成「每天跑操場兩圈」">
+    <div class="err" id="eB"></div>
+    <div class="row"><button class="primary" id="bGo">完成梳苗</button></div>
+  </div>
+</div>
+
 <div class="mask" id="mFind">
   <div class="panel">
     <button class="x" data-close aria-label="關閉">×</button>
     <h2>找一株小米</h2>
-    <label class="f" for="fNo">trakis 編號</label>
-    <div class="acct"><span>trakis</span><input type="number" id="fNo" inputmode="numeric" min="1"></div>
+    <label class="f" for="fNo">小米編號</label>
+    <div class="acct"><span>trakis</span><input type="text" id="fNo" inputmode="numeric" pattern="[0-9]*" placeholder="07"></div>
     <div class="err" id="eF"></div>
     <div class="row"><button class="ghost" id="fRand">隨機看一株</button><button class="primary" id="fGo">前往</button></div>
   </div>
@@ -214,428 +271,470 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 <div class="toast" id="toast"></div>
 
 <script type="importmap">
-{"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-/* ========== 設定 ========== */
 const SB_URL = 'https://kiaonkaggeuqfvljnlrh.supabase.co';
 const SB_KEY = 'sb_publishable_VFWBBayd7QsQSZSE0oUTYg_Zg86FI6-';
 
 // @layout-start
-const PER_ROW = 12, PER_TERRACE = 24, COL_GAP = 2.1, ROW_OFF = 1.3, TER_DEPTH = 6, TER_STEP = 1.1;
-const CENTER_OUT = [5, 6, 4, 7, 3, 8, 2, 9, 1, 10, 0, 11];
-function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+const FIELD_W = 36, STRIP_D = 4.6, PATH_W = 1.1, PER_STRIP = 20, MIN_D = 1.5, FIELD_Z0 = -12;
+function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function stripZ(i) { return FIELD_Z0 + i * (STRIP_D + PATH_W); }
+const _pos = [];
 function plotPos(seq) {
-  const idx = seq - 1, terr = Math.floor(idx / PER_TERRACE), k = idx % PER_TERRACE;
-  const row = k % 2, col = CENTER_OUT[Math.floor(k / 2)];
-  const jx = (hash(seq) - 0.5) * 0.7, jz = (hash(seq + 99) - 0.5) * 0.5;
-  return { terr, x: (col - (PER_ROW - 1) / 2) * COL_GAP + jx, y: terr * TER_STEP, z: -terr * TER_DEPTH + (row ? -ROW_OFF : ROW_OFF) + jz };
+  for (let s = _pos.length + 1; s <= seq; s++) {
+    const strip = Math.floor((s - 1) / PER_STRIP), z0 = stripZ(strip);
+    const mates = _pos.filter(p => p.strip === strip);
+    let best = null, bestD = -1;
+    for (let k = 0; k < 40; k++) {
+      const x = (hash(s * 31.7 + k * 7.3) - 0.5) * (FIELD_W - 2.4);
+      const z = z0 + (hash(s * 17.1 + k * 3.9 + 5) - 0.5) * (STRIP_D - 1.0);
+      const d = mates.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.z - z)), 99);
+      if (d >= MIN_D) { best = { x, z }; break; }
+      if (d > bestD) { bestD = d; best = { x, z }; }
+    }
+    _pos.push({ strip, x: best.x, y: 0.12, z: best.z });
+  }
+  return _pos[seq - 1];
 }
-function terraceCount(maxSeq) { return Math.max(4, Math.ceil(maxSeq / PER_TERRACE) + 1); }
+function stripCount(maxSeq) { return Math.max(3, Math.ceil(maxSeq / PER_STRIP) + 1); }
 function account(seq) { return 'trakis ' + String(seq).padStart(2, '0'); }
+const STAGES = ['小苗', '長葉', '拔高', '抽穗', '結穗'];
+const STAGE_AT = [0, 2, 4, 7, 9];
+function stageOf(tend) { let s = 0; STAGE_AT.forEach((t, i) => { if (tend >= t) s = i; }); return s; }
+function weedsDue(anchorMs, nowMs) { const d = (nowMs - anchorMs) / 864e5; return d < 14 ? 0 : Math.min(4, Math.floor((d - 14) / 7) + 1); }
 // @layout-end
 
-/* ========== 後端 ========== */
+const PHRASES = ['加油，你一定做得到！', '慢慢來，有在做就很棒。', '我也在努力，我們一起！', '你的期許很棒，我支持你。', '卡住了也沒關係，再試一次。', '記得照顧好自己喔。'];
+const LEVELS = ['還沒開始', '做了一兩次', '大約一半', '大部分都有', '每天都做到'];
+const WEEDS = ['滑手機', '太累了', '忘記了', '沒有時間', '心情不好', '沒有雜草'];
+
 async function rpc(fn, args = {}) {
-  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args)
-  });
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
   if (!r.ok) throw new Error('http ' + r.status);
   return r.json();
 }
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
-};
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 const ERR = {
   bad_code: '小米種子碼不對，請再看一次卡片。', closed: '目前沒有開放播種。', no_field: '小米田還在整地中，請稍後再來。',
   bad_name: '請填寫姓名（20 字以內）。', bad_role: '請選擇身分。', bad_wish: '「我想成為」請寫 2 到 60 個字。',
-  bad_habit: '「習慣」請寫 2 到 40 個字。', bad_password: '密碼要 4 到 20 個字。',
-  badword: '內容有不適合的字詞，請修改後再種下。', duplicate: '這株小米剛剛已經種下了。',
-  wrong: '編號或密碼不對。', net: '連不上小米田，請檢查網路後再試一次。'
+  bad_habit: '「習慣」請寫 2 到 40 個字。', bad_password: '密碼要 4 到 20 個字。', badword: '內容有不適合的字詞，請修改後再送出。',
+  duplicate: '這株小米剛剛已經種下了。', wrong: '編號或密碼不對。', net: '連不上小米田，請檢查網路後再試一次。',
+  expired: '登入已過期，請重新登入。', too_long: '字數太多了。', comb_not_yet: '梳苗要先除過一次草，而且一個月只能梳一次。',
+  no_weeds: '這株小米旁邊已經沒有雜草了。', already_helped: '你已經幫這株小米拔過草了，等它下次長草再來。',
+  daily_limit: '今天已經幫很多人拔草了，明天再來吧。', self: '自己的小米要用「除草」照顧喔。'
 };
+const $ = id => document.getElementById(id);
+const fmt = d => { d = new Date(d); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* ========== 場景 ========== */
-const canvas = document.getElementById('scene');
+/* ===== 場景 ===== */
+const canvas = $('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-
 const scene = new THREE.Scene();
-const HORIZON = new THREE.Color('#f4d9b2');
-scene.fog = new THREE.Fog(HORIZON, 90, 240);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 600);
-camera.position.set(0, 15, 30);
-
+const HORIZON = new THREE.Color('#f2e6cf');
+scene.fog = new THREE.Fog(HORIZON, 110, 330);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 700);
+camera.position.set(10, 12, 34);
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(0, 2, -6);
-controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.minDistance = 7; controls.maxDistance = 70;
-controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.36;
-controls.screenSpacePanning = false;
-controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.9; controls.panSpeed = 0.7;
+controls.target.set(0, 1, -2);
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, minDistance: 6, maxDistance: 75, minPolarAngle: 0.3, maxPolarAngle: 1.38, screenSpacePanning: false, rotateSpeed: 0.6, zoomSpeed: 0.9, panSpeed: 0.7 });
 
-// 天空
-{
-  const g = new THREE.SphereGeometry(400, 24, 12);
-  const top = new THREE.Color('#b9d3e2'), mid = new THREE.Color('#f1e2c8'), bot = HORIZON;
+const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra });
+const vcol = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+
+{ // 天空
+  const g = new THREE.SphereGeometry(500, 24, 12), top = new THREE.Color('#8fbde0'), mid = new THREE.Color('#cfe2ec');
   const pos = g.attributes.position, cols = [];
   for (let i = 0; i < pos.count; i++) {
-    const t = pos.getY(i) / 400;
-    const c = t > 0.08 ? mid.clone().lerp(top, Math.min(1, (t - 0.08) / 0.5)) : bot.clone().lerp(mid, Math.max(0, (t + 0.1) / 0.18));
+    const t = pos.getY(i) / 500;
+    const c = t > 0.1 ? mid.clone().lerp(top, Math.min(1, (t - 0.1) / 0.45)) : HORIZON.clone().lerp(mid, Math.max(0, (t + 0.05) / 0.15));
     cols.push(c.r, c.g, c.b);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
 }
-// 光
-scene.add(new THREE.HemisphereLight('#dbe8f0', '#8a6a3a', 0.95));
-const sun = new THREE.DirectionalLight('#ffdcae', 1.9);
-sun.position.set(-34, 30, 24);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 140 });
-sun.shadow.bias = -0.0008;
-scene.add(sun); scene.add(sun.target);
+scene.add(new THREE.HemisphereLight('#e4eef4', '#7d6a45', 1.0));
+const sun = new THREE.DirectionalLight('#ffe2b8', 1.85);
+sun.position.set(-30, 34, 30); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 160 });
+sun.shadow.bias = -0.0008; scene.add(sun); scene.add(sun.target);
 
-const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra });
-
-function jitter(geo, amt, keepTop = false, seed = 1) {
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    if (keepTop && p.getY(i) > 0.001) continue;
-    const h = hash(i * 7.3 + seed);
-    p.setXYZ(i, p.getX(i) + (h - 0.5) * amt, p.getY(i) + (hash(i + seed * 3) - 0.5) * amt * 0.6, p.getZ(i) + (hash(i * 3.1 + seed) - 0.5) * amt);
+function colorFaces(geo, pick) {
+  geo = geo.index ? geo.toNonIndexed() : geo;
+  const p = geo.attributes.position, cols = [];
+  for (let i = 0; i < p.count; i += 3) {
+    const cx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, cz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
+    const c = pick(cx, cy, cz, i / 3);
+    for (let k = 0; k < 3; k++) cols.push(c.r, c.g, c.b);
   }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   geo.computeVertexNormals();
   return geo;
 }
 
-// 地面
-{
-  const g = new THREE.PlaneGeometry(420, 420, 40, 40);
-  g.rotateX(-Math.PI / 2);
+{ // 草地
+  const g = new THREE.PlaneGeometry(600, 600, 50, 50); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z + 10);
-    p.setY(i, -0.8 + (d > 30 ? (hash(i) - 0.3) * 1.6 + (d - 30) * 0.02 : 0));
-  }
-  g.computeVertexNormals();
-  const m = new THREE.Mesh(g, lam('#9aa46c'));
-  m.receiveShadow = true; scene.add(m);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x * 0.8, z); p.setY(i, d > 40 ? (hash(i) - 0.4) * 1.2 + (d - 40) * 0.015 : 0); }
+  const greens = ['#8fae5a', '#9bb764', '#86a653', '#a3bd6c'].map(c => new THREE.Color(c));
+  const m = new THREE.Mesh(colorFaces(g, (x, y, z, f) => greens[Math.floor(hash(f) * 4)]), vcol);
+  m.position.y = -0.02; m.receiveShadow = true; scene.add(m);
 }
-// 獨立山與遠山
-function mountain(r, h, x, z, color, seed, peak = 1) {
-  const g = new THREE.ConeGeometry(r, h, 11, 6, true);
-  const p = g.attributes.position;
+
+{ // 獨立山：只畫一座，左高右低、滿山森林
+  const g = new THREE.IcosahedronGeometry(1, 5);
+  const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
-    let X = p.getX(i), Y = p.getY(i), Z = p.getZ(i);
-    const t = (Y + h / 2) / h;                       // 0 底 → 1 頂
-    const k = 1 + (hash(Math.round(X * 3) * 17 + Math.round(Z * 3) * 7 + Math.round(Y * 3) + seed) - 0.5) * 0.35 * (1 - t * 0.6);
-    const shoulder = 1 - Math.pow(t, 1.6) * (1 - peak) * 0.4;
-    X *= k * shoulder; Z *= k * shoulder;
-    Y += (hash(i * 3 + seed) - 0.5) * h * 0.04 * (t < 0.98 ? 1 : 0);
-    p.setXYZ(i, X, Y, Z);
+    v.set(p.getX(i), p.getY(i), p.getZ(i));
+    const n = 1 + 0.05 * Math.sin(v.x * 9 + v.z * 5) + 0.04 * Math.sin(v.y * 13 + v.x * 4) + 0.03 * Math.sin(v.z * 23 + v.y * 17) + (hash(Math.round(v.x * 60) * 3 + Math.round(v.y * 60) * 7 + Math.round(v.z * 60)) - 0.5) * 0.045;
+    v.multiplyScalar(n);
+    if (v.y > 0) { const k = 1 - v.y * 0.42; v.x *= k; v.z *= k; v.x -= v.y * 0.32; }
+    p.setXYZ(i, v.x, v.y, v.z);
   }
-  const ng = g.toNonIndexed(); ng.computeVertexNormals();
-  const cols = [], c0 = new THREE.Color(color).multiplyScalar(0.82), c1 = new THREE.Color(color);
-  const q = ng.attributes.position;
-  for (let i = 0; i < q.count; i++) { const c = c0.clone().lerp(c1, (q.getY(i) + h / 2) / h); cols.push(c.r, c.g, c.b); }
-  ng.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  const m = new THREE.Mesh(ng, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  m.position.set(x, h / 2 - 3, z);
-  scene.add(m); return m;
+  const fg = ['#4c7a33', '#5d8a3c', '#3f6b2c', '#6f9a45', '#56823a'].map(c => new THREE.Color(c));
+  const cliff = new THREE.Color('#9a9585');
+  const geo = colorFaces(g, (x, y, z, f) => (y > 0.25 && y < 0.75 && x > 0.1 && hash(f + 3) > 0.94) ? cliff : fg[Math.floor(hash(f * 1.3) * 5)]);
+  const m = new THREE.Mesh(geo, vcol);
+  m.scale.set(66, 62, 36); m.position.set(-46, -6, -128);
+  scene.add(m);
 }
-mountain(28, 44, 4, -125, '#5f7d52', 3, 0.9);     // 獨立山
-mountain(46, 30, -62, -165, '#8a9c82', 8, 0.4);
-mountain(50, 34, 70, -175, '#92a28a', 11, 0.5);
-mountain(70, 26, -5, -220, '#a7b39f', 17, 0.3);
-// 樹
-const treeMat = lam('#5c7446'), trunkMat = lam('#6b4b2e');
-function tree(x, z, s) {
+
+const trunkMat = lam('#6b4b2e');
+const leafGreens = ['#4f7f33', '#5e8d3b', '#6c9a44', '#47722f'].map(c => lam(c));
+function tree(x, z, s, seed) {
   const g = new THREE.Group();
-  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.22 * s, 1.2 * s, 5), trunkMat);
-  t.position.y = 0.6 * s; g.add(t);
-  for (let i = 0; i < 2; i++) {
-    const c = new THREE.Mesh(jitter(new THREE.ConeGeometry((1.3 - i * 0.35) * s, 2.2 * s, 6), 0.18 * s, false, x + i), treeMat);
-    c.position.y = (1.8 + i * 1.1) * s; c.castShadow = true; g.add(c);
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 1.6 * s, 5), trunkMat); t.position.y = 0.8 * s; g.add(t);
+  const n = 3 + Math.floor(hash(seed) * 2);
+  for (let i = 0; i < n; i++) {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry((0.9 + hash(seed + i) * 0.6) * s, 0), leafGreens[Math.floor(hash(seed * 3 + i) * 4)]);
+    b.position.set((hash(seed + i * 5) - 0.5) * 1.4 * s, (1.9 + hash(seed + i * 2) * 1.0) * s, (hash(seed + i * 9) - 0.5) * 1.4 * s);
+    b.castShadow = true; g.add(b);
   }
-  g.position.set(x, -0.8, z); scene.add(g);
+  g.position.set(x, 0, z); scene.add(g);
 }
-[[-21, 6, 1.1], [-24, -4, 1.4], [-22, -16, 1.2], [23, 4, 1.2], [25, -9, 1.5], [22, -22, 1.1], [-26, -30, 1.6], [27, -34, 1.4],
- [-34, 10, 1.8], [36, 12, 1.7], [-40, -12, 2], [42, -18, 2.1], [-15, 18, 1], [17, 19, 1.1], [-30, -48, 2.2], [32, -52, 2]].forEach(a => tree(...a));
-// 雲
+for (let i = 0; i < 60; i++) {
+  const x = -70 + i * 2.6 + (hash(i) - 0.5) * 3, z = -50 - hash(i + 7) * 30;
+  if (x > -26 && x < 4 && z > -60) continue;
+  tree(x, z, 1.6 + hash(i * 2) * 1.4, i + 1);
+}
+[[-30, -30], [-34, -18], [-36, -4], [-31, 8], [30, -28], [33, -14], [35, 0], [31, 12], [12, -44], [22, -40], [-8, -52], [2, -54], [38, -40], [-40, -38]]
+  .forEach(([x, z], i) => tree(x, z, 1.3 + hash(i * 5) * 0.9, 100 + i));
+
 const clouds = [];
 {
-  const m = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#f1e6d3', emissiveIntensity: 0.75, flatShading: true, fog: false });
-  for (let i = 0; i < 6; i++) {
+  const m = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#eef2f5', emissiveIntensity: 0.7, flatShading: true, fog: false });
+  for (let i = 0; i < 7; i++) {
     const g = new THREE.Group();
-    for (let j = 0; j < 4; j++) {
-      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(4 + hash(i * 9 + j) * 3, 0), m);
-      b.position.set(j * 5 - 7, hash(j + i) * 2, hash(j * 3 + i) * 3); b.scale.y = 0.55; g.add(b);
-    }
-    g.position.set(-150 + i * 60, 55 + hash(i) * 20, -170 - hash(i + 4) * 40);
-    scene.add(g); clouds.push(g);
+    for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(5 + hash(i * 9 + j) * 3, 0), m); b.position.set(j * 6 - 9, hash(j + i) * 2, hash(j * 3 + i) * 3); b.scale.y = 0.5; g.add(b); }
+    g.position.set(-200 + i * 65, 85 + hash(i) * 25, -230 - hash(i + 4) * 50); scene.add(g); clouds.push(g);
   }
 }
 
-// 梯田
-const terraceGroup = new THREE.Group(); scene.add(terraceGroup);
-let builtTerraces = 0;
-const soilTop = lam('#a8814a'), soilWall = lam('#7d5c33'), furrowMat = lam('#8c6a3c');
-function buildTerraces(n) {
-  if (n === builtTerraces) return;
-  while (terraceGroup.children.length) terraceGroup.remove(terraceGroup.children[0]);
-  for (let i = 0; i < n; i++) {
-    const h = TER_STEP * i + 1.6;
-    const w = PER_ROW * COL_GAP + 3.4;
-    const g = new THREE.BoxGeometry(w, h, TER_DEPTH, 10, 1, 1);
-    const p = g.attributes.position;
-    for (let k = 0; k < p.count; k++) {
-      if (p.getY(k) < h / 2 - 0.01) p.setX(k, p.getX(k) + (hash(k + i * 31) - 0.5) * 0.5);
-      if (p.getZ(k) > TER_DEPTH / 2 - 0.01 && p.getY(k) < h / 2 - 0.01) p.setZ(k, p.getZ(k) + (hash(k * 2 + i) - 0.5) * 0.35);
-    }
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, [soilWall, soilWall, soilTop, soilWall, soilWall, soilWall]);
-    m.position.set(0, TER_STEP * i - h / 2, -i * TER_DEPTH);
-    m.receiveShadow = true; terraceGroup.add(m);
-    for (const r of [ROW_OFF, -ROW_OFF]) {
-      const f = new THREE.Mesh(new THREE.BoxGeometry(w - 2.6, 0.06, 0.9), furrowMat);
-      f.position.set(0, TER_STEP * i + 0.02, -i * TER_DEPTH + r); f.receiveShadow = true; terraceGroup.add(f);
-    }
-  }
-  builtTerraces = n;
-  sun.target.position.set(0, 0, -(n - 1) * TER_DEPTH / 2);
+// 穀倉與烤火屋
+const wood = lam('#a37a4c'), woodDark = lam('#7a5733'), bamboo = lam('#b9925c'), roofMat = lam('#8a7d68'), ridgeMat = lam('#6d6150');
+function box(w, h, d, mat, x, y, z, parent) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+function gableRoof(w, d, h, mat, parent, y) {
+  const s = new THREE.Shape(); s.moveTo(-d / 2, 0); s.lineTo(0, h); s.lineTo(d / 2, 0); s.lineTo(-d / 2, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }); g.translate(0, 0, -w / 2); g.rotateY(Math.PI / 2);
+  const m = new THREE.Mesh(g, mat); m.position.y = y; m.castShadow = true; parent.add(m); return m;
 }
-
-/* ========== 小米植株 ========== */
-const plantMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
-function colorize(geo, c1, c2, axis = 'y', span = 1) {
-  geo = geo.index ? geo.toNonIndexed() : geo;
-  const p = geo.attributes.position, cols = [];
-  const a = new THREE.Color(c1), b = new THREE.Color(c2);
-  for (let i = 0; i < p.count; i++) {
-    const t = Math.max(0, Math.min(1, (axis === 'y' ? p.getY(i) : p.getX(i)) / span));
-    const c = a.clone().lerp(b, t); cols.push(c.r, c.g, c.b);
-  }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  geo.deleteAttribute('uv'); geo.deleteAttribute('normal');
-  return geo;
-}
-function leaf(len, width, rise, droop, yaw, baseY, r) {
-  const seg = 6, pos = [], cols = [];
-  const cA = new THREE.Color('#4f7a2c'), cB = new THREE.Color('#9cc25a');
-  const pts = [];
-  for (let s = 0; s <= seg; s++) {
-    const t = s / seg;
-    const x = t * len * Math.cos(rise) * 0.9;
-    const y = t * len * Math.sin(rise) - droop * t * t * len;
-    const w = width * Math.sin(Math.PI * Math.min(1, t * 0.95 + 0.04)) * (1 - t * 0.35);
-    pts.push([x, y, w]);
-  }
-  for (let s = 0; s < seg; s++) {
-    const [x0, y0, w0] = pts[s], [x1, y1, w1] = pts[s + 1];
-    const quad = [[x0, y0, -w0], [x1, y1, -w1], [x1, y1, w1], [x0, y0, -w0], [x1, y1, w1], [x0, y0, w0]];
-    const c = cA.clone().lerp(cB, (s + 0.5) / seg * 0.9 + r * 0.1);
-    quad.forEach(v => { pos.push(...v); cols.push(c.r, c.g, c.b); });
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  g.rotateY(yaw); g.translate(0, baseY, 0);
+function granary() {
+  const g = new THREE.Group();
+  for (const [x, z] of [[-1.6, -1.3], [1.6, -1.3], [-1.6, 1.3], [1.6, 1.3], [0, -1.3], [0, 1.3]]) box(0.3, 2.4, 0.3, woodDark, x, 1.2, z, g);
+  box(4.2, 0.18, 3.4, wood, 0, 2.45, 0, g);
+  box(3.4, 2.1, 2.7, bamboo, 0, 3.6, 0, g);
+  for (let i = 0; i < 9; i++) box(0.05, 2.1, 0.06, woodDark, -1.6 + i * 0.4, 3.6, 1.37, g);
+  box(0.9, 1.5, 0.08, woodDark, 0.3, 3.45, 1.4, g);
+  gableRoof(4.6, 3.8, 1.5, roofMat, g, 4.6);
+  box(4.7, 0.12, 0.16, ridgeMat, 0, 6.1, 0, g);
+  for (const sx of [-2.3, 2.3]) for (const a of [0.6, -0.6]) { const b = box(0.08, 1.3, 0.12, ridgeMat, sx, 6.25, 0, g); b.rotation.x = a; }
+  const ladder = new THREE.Group();
+  box(0.08, 2.8, 0.08, wood, -0.35, 1.4, 0, ladder); box(0.08, 2.8, 0.08, wood, 0.35, 1.4, 0, ladder);
+  for (let i = 0; i < 6; i++) box(0.7, 0.06, 0.08, wood, 0, 0.3 + i * 0.45, 0, ladder);
+  ladder.position.set(0.3, 0, 2.3); ladder.rotation.x = -0.32; g.add(ladder);
   return g;
 }
-// stage: 0 苗 1 幼株 2 拔高 3 抽穗 4 結穗
+function fireHouse() {
+  const g = new THREE.Group();
+  for (const [x, z] of [[-3, -1.8], [0, -1.8], [3, -1.8], [-3, 1.8], [0, 1.8], [3, 1.8]]) box(0.22, 2.3, 0.22, woodDark, x, 1.15, z, g);
+  for (let i = 0; i < 4; i++) { box(6.2, 0.12, 0.1, bamboo, 0, 0.25 + i * 0.28, -1.8, g); box(0.1, 0.12, 3.6, bamboo, -3, 0.25 + i * 0.28, 0, g); box(0.1, 0.12, 3.6, bamboo, 3, 0.25 + i * 0.28, 0, g); }
+  for (let i = 0; i < 3; i++) box(2.4, 0.12, 0.1, bamboo, -1.8, 0.25 + i * 0.28, 1.8, g);
+  gableRoof(6.8, 4.4, 1.1, roofMat, g, 2.3);
+  box(6.9, 0.1, 0.14, ridgeMat, 0, 3.42, 0, g);
+  for (let i = 0; i < 6; i++) { const b = box(2.2, 0.1, 0.1, bamboo, 1.6, 0.06 + i * 0.05, 2.5 + (i % 3) * 0.12, g); b.rotation.y = 0.2 * (i % 2 ? 1 : -1); }
+  return g;
+}
+const gr = granary(); gr.position.set(-15, 0, FIELD_Z0 - 9); gr.rotation.y = 0.12; scene.add(gr);
+const fh = fireHouse(); fh.position.set(-4, 0, FIELD_Z0 - 8.5); fh.rotation.y = -0.05; scene.add(fh);
+{ const stakeMat = lam('#9a7b52');
+  for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.1, 4), stakeMat); s.position.set(-21 + i * 1.3, 0.55, FIELD_Z0 - 5.4 + Math.sin(i) * 0.15); scene.add(s); } }
+
+// 小米田：平緩的一大片，分成好幾股
+const fieldGroup = new THREE.Group(); scene.add(fieldGroup);
+let builtStrips = 0;
+const soilCols = ['#a99271', '#b09a78', '#9e8767', '#b5a082'].map(c => new THREE.Color(c));
+const stoneMat = lam('#b8b2a6');
+function buildField(n) {
+  if (n === builtStrips) return;
+  while (fieldGroup.children.length) fieldGroup.remove(fieldGroup.children[0]);
+  const zBack = stripZ(0) - STRIP_D / 2 - 1.2, zFront = stripZ(n - 1) + STRIP_D / 2 + 1.2;
+  const base = new THREE.PlaneGeometry(FIELD_W + 3, zFront - zBack, 12, 8); base.rotateX(-Math.PI / 2);
+  const bp = base.attributes.position;
+  for (let i = 0; i < bp.count; i++) { if (Math.abs(bp.getX(i)) > FIELD_W / 2) bp.setX(i, bp.getX(i) + (hash(i) - 0.5) * 1.2); }
+  const bm = new THREE.Mesh(colorFaces(base, (x, y, z, f) => new THREE.Color('#9c9a6c').lerp(new THREE.Color('#8f8a5f'), hash(f))), vcol);
+  bm.position.set(0, 0.02, (zBack + zFront) / 2); bm.receiveShadow = true; fieldGroup.add(bm);
+  for (let i = 0; i < n; i++) {
+    const g = new THREE.BoxGeometry(FIELD_W, 0.14, STRIP_D, 14, 1, 3);
+    const p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) { if (p.getY(k) > 0) p.setY(k, p.getY(k) + (hash(k + i * 17) - 0.5) * 0.05); if (Math.abs(p.getZ(k)) > STRIP_D / 2 - 0.01) p.setZ(k, p.getZ(k) + (hash(k * 3 + i) - 0.5) * 0.3); }
+    const m = new THREE.Mesh(colorFaces(g, (x, y, z, f) => soilCols[Math.floor(hash(f + i * 50) * 4)]), vcol);
+    m.position.set(0, 0.06, stripZ(i)); m.receiveShadow = true; fieldGroup.add(m);
+  }
+  const sg = new THREE.IcosahedronGeometry(0.11, 0);
+  const stones = new THREE.InstancedMesh(sg, stoneMat, n * 40), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  for (let i = 0; i < n * 40; i++) {
+    const st = i % n;
+    q.setFromEuler(new THREE.Euler(hash(i), hash(i + 1) * 3, 0)); const s = 0.6 + hash(i * 3) * 1.3; sc.set(s, s * 0.6, s);
+    mtx.compose(new THREE.Vector3((hash(i * 7.1) - 0.5) * (FIELD_W - 1), 0.15, stripZ(st) + (hash(i * 2.3) - 0.5) * (STRIP_D - 0.4)), q, sc);
+    stones.setMatrixAt(i, mtx);
+  }
+  fieldGroup.add(stones);
+  builtStrips = n;
+  sun.target.position.set(0, 0, (zBack + zFront) / 2);
+}
+
+/* ===== 小米與雜草 ===== */
+const plantMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+function colorize(geo, c1, c2, span = 1) {
+  geo = geo.index ? geo.toNonIndexed() : geo;
+  const p = geo.attributes.position, cols = [], a = new THREE.Color(c1), b = new THREE.Color(c2);
+  for (let i = 0; i < p.count; i++) { const c = a.clone().lerp(b, Math.max(0, Math.min(1, p.getY(i) / span))); cols.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  if (geo.attributes.uv) geo.deleteAttribute('uv'); if (geo.attributes.normal) geo.deleteAttribute('normal');
+  return geo;
+}
+function leaf(len, width, rise, droop, yaw, baseY, r, cA = '#4f7a2c', cB = '#9cc25a') {
+  const seg = 6, pos = [], cols = [], A = new THREE.Color(cA), B = new THREE.Color(cB), pts = [];
+  for (let s = 0; s <= seg; s++) { const t = s / seg; pts.push([t * len * Math.cos(rise) * 0.9, t * len * Math.sin(rise) - droop * t * t * len, width * Math.sin(Math.PI * Math.min(1, t * 0.95 + 0.04)) * (1 - t * 0.35)]); }
+  for (let s = 0; s < seg; s++) {
+    const [x0, y0, w0] = pts[s], [x1, y1, w1] = pts[s + 1];
+    const c = A.clone().lerp(B, (s + 0.5) / seg * 0.9 + r * 0.1);
+    [[x0, y0, -w0], [x1, y1, -w1], [x1, y1, w1], [x0, y0, -w0], [x1, y1, w1], [x0, y0, w0]].forEach(v => { pos.push(...v); cols.push(c.r, c.g, c.b); });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.rotateY(yaw); g.translate(0, baseY, 0); return g;
+}
 function plantGeometry(stage, seed) {
   const parts = [];
-  const H = [0.5, 0.9, 1.6, 2.1, 2.2][stage];
-  const nLeaf = [4, 6, 8, 8, 8][stage];
-  const L = [0.85, 0.95, 1.15, 1.2, 1.15][stage];
-  parts.push(colorize(new THREE.CylinderGeometry(0.035, 0.06, H, 5).translate(0, H / 2, 0), '#5a7d30', stage >= 4 ? '#b9a14a' : '#7ea345', 'y', H));
+  const H = [0.5, 0.95, 1.6, 2.1, 2.2][stage], nLeaf = [4, 6, 8, 8, 8][stage], L = [0.85, 0.95, 1.15, 1.2, 1.15][stage];
+  parts.push(colorize(new THREE.CylinderGeometry(0.035, 0.06, H, 5).translate(0, H / 2, 0), '#5a7d30', stage >= 4 ? '#b9a14a' : '#7ea345', H));
   for (let i = 0; i < nLeaf; i++) {
     const r = hash(seed * 13 + i);
-    const baseY = H * (0.08 + 0.75 * i / nLeaf);
-    parts.push(leaf(L * (0.75 + r * 0.4) * (1 - i / nLeaf * 0.35), 0.095 + 0.02 * (stage > 0), 0.75 + r * 0.5, 0.55 + r * 0.4, i * 2.4 + seed, baseY, r));
+    parts.push(leaf(L * (0.75 + r * 0.4) * (1 - i / nLeaf * 0.35), 0.095 + 0.02 * (stage > 0), 0.75 + r * 0.5, 0.55 + r * 0.4, i * 2.4 + seed, H * (0.08 + 0.75 * i / nLeaf), r, '#4f7a2c', stage >= 4 ? '#c2b260' : '#9cc25a'));
   }
   if (stage >= 3) {
     const n = 9, gold = stage === 4;
     for (let i = 0; i < n; i++) {
-      const t = i / (n - 1);
-      const s = new THREE.IcosahedronGeometry((gold ? 0.11 : 0.08) * (1 - t * 0.4), 0);
-      const x = Math.sin(t * 1.6) * (gold ? 0.75 : 0.35), y = H + 0.1 + Math.sin(t * 1.4) * 0.45 - (gold ? t * t * 0.9 : 0);
-      s.translate(x, y, 0); s.rotateY(seed);
-      parts.push(colorize(s, gold ? '#d9a531' : '#a9c46a', gold ? '#e8c35a' : '#c9d98a', 'y', H + 1));
+      const t = i / (n - 1), s = new THREE.IcosahedronGeometry((gold ? 0.12 : 0.08) * (1 - t * 0.4), 0);
+      s.translate(Math.sin(t * 1.6) * (gold ? 0.75 : 0.35), H + 0.1 + Math.sin(t * 1.4) * 0.45 - (gold ? t * t * 0.9 : 0), 0); s.rotateY(seed);
+      parts.push(colorize(s, gold ? '#d9a531' : '#a9c46a', gold ? '#e8c35a' : '#c9d98a', H + 1));
     }
   }
-  const merged = mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g));
-  merged.computeVertexNormals();
-  return merged;
+  const merged = mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g)); merged.computeVertexNormals(); return merged;
+}
+function weedGeometry(n, seed) {
+  const parts = [];
+  for (let w = 0; w < n; w++) {
+    const a = seed * 2.1 + w * 2.4, r = 0.55 + hash(seed + w) * 0.35, cx = Math.cos(a) * r, cz = Math.sin(a) * r;
+    for (let i = 0; i < 5; i++) { const g = leaf(0.32 + hash(w * 9 + i) * 0.12, 0.09, 0.35, 0.2, i * 1.3 + w, 0, hash(i), '#5b7f2a', '#a7b84a'); g.translate(cx, 0, cz); parts.push(g); }
+  }
+  const m = mergeGeometries(parts); m.computeVertexNormals(); return m;
 }
 const geoCache = {};
 function geoFor(stage, variant) { const k = stage + '_' + variant; return geoCache[k] || (geoCache[k] = plantGeometry(stage, variant * 1.7 + 0.3)); }
-function stageOf(p) { return 0; } // 第一階段：都還是小苗，照顧功能開放後依照顧次數長大
+function weedGeoFor(n, variant) { const k = 'w' + n + '_' + variant; return geoCache[k] || (geoCache[k] = weedGeometry(n, variant + 1)); }
 
 const plantsGroup = new THREE.Group(); scene.add(plantsGroup);
 const hitGroup = new THREE.Group(); scene.add(hitGroup);
-const hitGeo = new THREE.CylinderGeometry(0.9, 0.9, 2.4, 6).translate(0, 1.2, 0);
-const hitMat = new THREE.MeshBasicMaterial({ visible: false });
-const plants = new Map(); // seq -> {data, mesh, hit, phase, born}
+const hitGeo = new THREE.CylinderGeometry(0.85, 0.85, 2.6, 6).translate(0, 1.3, 0), hitMat = new THREE.MeshBasicMaterial({ visible: false });
+const plants = new Map();
+let timeOffset = 0;
+const nowMs = () => Date.now() + timeOffset;
+function weedsOf(d) { return Math.max(0, weedsDue(new Date(d.last_tended_at || d.planted_at).getTime(), nowMs()) - (d.helped || 0)); }
 
 function addPlant(d, animate) {
   const pos = plotPos(d.seq);
-  const variant = d.seq % 6;
-  const mesh = new THREE.Mesh(geoFor(stageOf(d), variant), plantMat);
-  mesh.position.set(pos.x, pos.y, pos.z);
+  const holder = new THREE.Group(); holder.position.set(pos.x, pos.y, pos.z); plantsGroup.add(holder);
+  const st = stageOf(d.tend_count);
+  const mesh = new THREE.Mesh(geoFor(st, d.seq % 6), plantMat); mesh.castShadow = true;
   mesh.rotation.y = hash(d.seq + 5) * Math.PI * 2;
-  const age = Math.max(0, (Date.now() - new Date(d.planted_at).getTime()) / 864e5);
-  const base = 1.9 * (0.85 + Math.min(age, 14) / 14 * 0.3);
-  mesh.userData.base = base;
-  mesh.scale.setScalar(animate ? 0.01 : base);
-  mesh.castShadow = true;
-  plantsGroup.add(mesh);
-  const hit = new THREE.Mesh(hitGeo, hitMat);
-  hit.position.copy(mesh.position); hit.userData.seq = d.seq; hitGroup.add(hit);
-  plants.set(d.seq, { data: d, mesh, hit, phase: hash(d.seq) * 6.28, born: animate ? performance.now() : 0 });
-  if (animate) burst(mesh.position);
+  mesh.userData.base = 1.9; mesh.scale.setScalar(animate ? 0.01 : 1.9); holder.add(mesh);
+  const hit = new THREE.Mesh(hitGeo, hitMat); hit.position.copy(holder.position); hit.userData.seq = d.seq; hitGroup.add(hit);
+  const rec = { data: d, holder, mesh, weeds: null, weedN: -1, stage: st, hit, phase: hash(d.seq) * 6.28, born: animate ? performance.now() : 0 };
+  plants.set(d.seq, rec); updateWeeds(rec);
+  if (animate) burst(holder.position);
 }
-function removePlant(seq) {
-  const p = plants.get(seq); if (!p) return;
-  plantsGroup.remove(p.mesh); hitGroup.remove(p.hit); plants.delete(seq);
+function updatePlant(rec, d) {
+  rec.data = d;
+  const st = stageOf(d.tend_count);
+  if (st !== rec.stage) { rec.mesh.geometry = geoFor(st, d.seq % 6); rec.stage = st; rec.born = performance.now(); burst(rec.holder.position); }
+  updateWeeds(rec);
 }
+function updateWeeds(rec) {
+  const n = weedsOf(rec.data);
+  if (n === rec.weedN) return;
+  if (rec.weeds) { rec.holder.remove(rec.weeds); rec.weeds = null; }
+  if (n > 0) { rec.weeds = new THREE.Mesh(weedGeoFor(n, rec.data.seq % 5), plantMat); rec.weeds.scale.setScalar(1.6); rec.holder.add(rec.weeds); }
+  rec.weedN = n;
+}
+function removePlant(seq) { const p = plants.get(seq); if (!p) return; plantsGroup.remove(p.holder); hitGroup.remove(p.hit); plants.delete(seq); }
 
-// 選取光圈與我的標記
-const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.9 }));
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.05, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.9 }));
 ring.visible = false; scene.add(ring);
 const mark = new THREE.Group();
-{
-  const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), lam('#9b2c2c'));
-  d.scale.y = 1.5; mark.add(d);
-  const d2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: '#fbf6ec' }));
-  d2.position.z = 0.2; d2.scale.y = 1.5; mark.add(d2);
-}
+{ const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), lam('#9b2c2c')); d.scale.y = 1.5; mark.add(d);
+  const d2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: '#fbf6ec' })); d2.position.z = 0.2; d2.scale.y = 1.5; mark.add(d2); }
 mark.visible = false; scene.add(mark);
-
-// 播種時的土粒
-const bursts = [];
-const grainGeo = new THREE.IcosahedronGeometry(0.08, 0), grainMat = lam('#e2b955');
-function burst(at) {
+const bursts = [], grainGeo = new THREE.IcosahedronGeometry(0.08, 0), grainMat = lam('#e2b955'), weedBitMat = lam('#8fae4a');
+function burst(at, mat = grainMat) {
   for (let i = 0; i < 14; i++) {
-    const m = new THREE.Mesh(grainGeo, grainMat);
-    m.position.copy(at).add(new THREE.Vector3(0, 0.3, 0));
-    const a = hash(i * 3.3 + at.x) * 6.28;
-    m.userData.v = new THREE.Vector3(Math.cos(a) * 1.6, 3 + hash(i) * 2, Math.sin(a) * 1.6);
-    m.userData.t = 0; scene.add(m); bursts.push(m);
+    const m = new THREE.Mesh(grainGeo, mat); m.position.copy(at).add(new THREE.Vector3(0, 0.3, 0));
+    const a = hash(i * 3.3 + at.x + performance.now() % 7) * 6.28;
+    m.userData.v = new THREE.Vector3(Math.cos(a) * 1.6, 3 + hash(i) * 2, Math.sin(a) * 1.6); m.userData.t = 0; scene.add(m); bursts.push(m);
   }
 }
 
-/* ========== 相機移動 ========== */
+/* ===== 相機 ===== */
 let fly = null;
-function flyTo(target, dist = 11) {
+function flyTo(target, dist = 13) {
   const dir = camera.position.clone().sub(controls.target).normalize();
   if (dir.y < 0.45) { dir.y = 0.45; dir.normalize(); }
-  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: target.clone().add(new THREE.Vector3(0, -1.6, 0)), p1: target.clone().add(new THREE.Vector3(0, 0.8, 0)).add(dir.multiplyScalar(dist)) };
+  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: target.clone().add(new THREE.Vector3(0, -2.6, 0)), p1: target.clone().add(new THREE.Vector3(0, 0.8, 0)).add(dir.multiplyScalar(dist)) };
 }
 function overview() {
-  const n = builtTerraces;
-  const cz = -(n - 1) * TER_DEPTH / 2, cy = (n - 1) * TER_STEP / 2;
-  const f = camera.aspect < 1 ? Math.min(2.1, 1 / (camera.aspect * 1.15)) : 1;
-  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: new THREE.Vector3(0, cy + 2.5 - (f - 1) * 4, cz - 3 + (f - 1) * 6), p1: new THREE.Vector3(0, cy + (7.5 + n * 0.6) * f, cz + (24 + n * 2.4) * f) };
+  const n = builtStrips, cz = (stripZ(0) + stripZ(n - 1)) / 2 - 4;
+  const portrait = camera.aspect < 1, f = portrait ? 1.25 : 1;
+  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: new THREE.Vector3(-2, portrait ? 4.5 : 3, cz - 2),
+    p1: new THREE.Vector3(7 * f, (8 + n * 0.5) * f, cz + (24 + n * 2) * f) };
 }
 
-/* ========== 互動：點小米 ========== */
+/* ===== 點小米 ===== */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
 canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; fly = null; });
 canvas.addEventListener('pointerup', e => {
-  if (!down) return;
-  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
+  if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
   if (moved > 8) return;
-  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(ptr, camera);
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
   const hit = ray.intersectObjects(hitGroup.children)[0];
   if (hit) select(hit.object.userData.seq, false); else closeCard();
 });
 
-const $ = id => document.getElementById(id);
-let selected = null;
+let selected = null, field = null, me = null;
 function select(seq, doFly = true) {
   const p = plants.get(seq); if (!p) return false;
-  selected = seq;
-  $('cNo').textContent = account(seq);
-  $('cWish').textContent = p.data.wish;
-  $('cHabit').textContent = p.data.habit;
-  const d = new Date(p.data.planted_at);
-  $('cDate').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日種下`;
-  $('cMine').style.display = me && me.seq === seq ? '' : 'none';
+  selected = seq; renderCard();
   $('card').style.display = 'block';
-  ring.position.set(p.mesh.position.x, p.mesh.position.y + 0.05, p.mesh.position.z); ring.visible = true;
-  if (doFly) flyTo(p.mesh.position);
+  ring.position.set(p.holder.position.x, p.holder.position.y + 0.05, p.holder.position.z); ring.visible = true;
+  if (doFly) flyTo(p.holder.position);
+  if (p.data.logs_public) loadPublicLogs(seq); else $('cLogs').innerHTML = '';
   return true;
+}
+function renderCard() {
+  const p = plants.get(selected); if (!p) return;
+  const d = p.data, mine = me && me.seq === selected, w = weedsOf(d);
+  $('cNo').textContent = account(selected);
+  $('cStage').textContent = STAGES[stageOf(d.tend_count)];
+  $('cMine').style.display = mine ? '' : 'none';
+  $('cWish').textContent = d.wish; $('cHabit').textContent = d.habit;
+  $('cMeta').textContent = `${fmt(d.planted_at)}種下・照顧了 ${d.tend_count} 次` + (w ? `・旁邊長了 ${w} 株雜草` : '');
+  const h = $('cHelp');
+  if (!w || mine) { h.style.display = 'none'; return; }
+  h.style.display = 'block';
+  if (!me) { h.innerHTML = '<div class="hint" style="margin:0">登入後，可以幫這株小米拔草，並留一句鼓勵。</div>'; return; }
+  h.innerHTML = '<div style="font-weight:500">幫忙拔一株草，選一句話送給它的主人：</div><div class="phr">' + PHRASES.map((t, i) => `<button data-ph="${i}">${t}</button>`).join('') + '</div><div class="err" id="eH"></div>';
+}
+$('cHelp').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-ph]'); if (!b || !me) return;
+  const seq = selected; b.disabled = true;
+  try {
+    const r = await rpc('mf_help', { p_token: me.token, p_seq: seq, p_phrase: +b.dataset.ph });
+    if (!r.ok) { $('eH').textContent = ERR[r.error] || ERR.net; b.disabled = false; return; }
+    const p = plants.get(seq); p.data.helped = (p.data.helped || 0) + 1;
+    burst(p.holder.position, weedBitMat); updateWeeds(p); renderCard();
+    toast(`你幫 ${account(seq)} 拔了一株草`);
+  } catch (err) { $('eH').textContent = ERR.net; b.disabled = false; }
+});
+async function loadPublicLogs(seq) {
+  $('cLogs').innerHTML = '';
+  try {
+    const r = await rpc('mf_plant_logs', { p_seq: seq });
+    if (selected !== seq || !r.logs || !r.logs.length) return;
+    $('cLogs').innerHTML = '<div class="lab">照顧紀錄</div><ul class="logs">' + r.logs.slice(0, 4).map(logLine).join('') + '</ul>';
+  } catch (e) {}
+}
+function logLine(l) {
+  if (l.kind === 'comb') return `<li><span>${fmt(l.at)}</span>梳苗${l.note ? '：' + esc(l.note) : ''}</li>`;
+  return `<li><span>${fmt(l.at)}</span>除草・${LEVELS[l.level] || ''}${l.obstacle ? '・雜草：' + esc(l.obstacle) : ''}${l.note ? '<br>「' + esc(l.note) + '」' : ''}</li>`;
 }
 function closeCard() { selected = null; $('card').style.display = 'none'; ring.visible = false; }
 $('cardX').onclick = closeCard;
 
-/* ========== 資料 ========== */
-let field = null, me = null;
+/* ===== 資料 ===== */
 function notice(msg) { const n = $('notice'); n.textContent = msg || ''; n.style.display = msg ? 'block' : 'none'; }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 2600); }
-
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 2800); }
 async function load(first) {
   let res;
   try { res = await rpc('mf_field'); }
-  catch (e) { if (first) { buildTerraces(4); notice('連不上小米田資料庫，畫面上的小米暫時看不到。請檢查網路，稍後再重新整理。'); } return; }
-  if (!res.ok) { if (first) { buildTerraces(4); notice('小米田還在整地中，管理老師完成設定後就可以播種。'); } return; }
+  catch (e) { if (first) { buildField(3); notice('連不上小米田資料庫，畫面上的小米暫時看不到。請檢查網路，稍後再重新整理。'); } return; }
+  if (!res.ok) { if (first) { buildField(3); notice('小米田還在整地中，管理老師完成設定後就可以播種。'); } return; }
   notice('');
-  field = res.field;
-  $('fieldName').textContent = field.name;
-  buildTerraces(terraceCount(res.max_seq));
+  if (res.now) timeOffset = new Date(res.now).getTime() - Date.now();
+  field = res.field; $('fieldName').textContent = field.name;
+  buildField(stripCount(res.max_seq));
   const seen = new Set();
-  res.plants.forEach(d => {
-    seen.add(d.seq);
-    const old = plants.get(d.seq);
-    if (!old) addPlant(d, !first);
-    else old.data = d;
-  });
+  res.plants.forEach(d => { seen.add(d.seq); const old = plants.get(d.seq); if (!old) addPlant(d, !first); else updatePlant(old, d); });
   [...plants.keys()].forEach(s => { if (!seen.has(s)) removePlant(s); });
   $('count').textContent = plants.size;
   if (first) overview();
+  if (selected) renderCard();
   updateMark();
 }
 function updateMark() {
-  const p = me && plants.get(me.seq);
-  mark.visible = !!p;
-  if (p) mark.position.set(p.mesh.position.x, p.mesh.position.y + 2.2, p.mesh.position.z);
-  $('btnMine').textContent = me ? '我的小米' : '登入照顧';
+  mark.visible = !!(me && plants.get(me.seq));
+  $('mineLab').textContent = me ? '我的小米' : '登入照顧';
+  $('mineDot').style.display = me && (me.unseen > 0 || me.canTend) ? 'block' : 'none';
 }
-async function restoreMe() {
-  const tok = store.get('mf_token'); if (!tok) return;
+async function refreshMe() {
+  const tok = store.get('mf_token'); if (!tok) { me = null; updateMark(); return; }
   try {
     const r = await rpc('mf_me', { p_token: tok });
-    if (r.ok && field && r.year === field.year) me = { seq: r.seq, token: tok, wish: r.wish, habit: r.habit, planted_at: r.planted_at };
-    else if (!r.ok) store.del('mf_token');
+    if (r.ok && field && r.year === field.year) {
+      if (r.now) timeOffset = new Date(r.now).getTime() - Date.now();
+      me = { ...r, token: tok, unseen: r.helps.filter(h => !h.seen).length, canTend: new Date(r.can_tend_at) <= new Date(r.now) };
+    } else if (!r.ok) { store.del('mf_token'); me = null; }
   } catch (e) {}
   updateMark();
 }
 
-/* ========== 視窗 ========== */
-function open(id) { $(id).style.display = 'flex'; }
-function close(id) { $(id).style.display = 'none'; }
+/* ===== 視窗 ===== */
+const open = id => $(id).style.display = 'flex', close = id => $(id).style.display = 'none';
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.mask').style.display = 'none');
 document.querySelectorAll('.mask').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m && m.id !== 'mPlant') m.style.display = 'none'; }));
+const digits = el => el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 4); });
+digits($('lNo')); digits($('fNo'));
 
-// 播種流程
 let step = 1, role = '';
 function showStep(n) {
   step = n;
@@ -643,168 +742,185 @@ function showStep(n) {
   document.querySelectorAll('#pSteps i').forEach((i, k) => i.classList.toggle('on', k < n));
   $('pSteps').style.display = n === 5 ? 'none' : 'flex';
   $('pTitle').textContent = ['', '播種：拿出種子', '播種：你是誰', '播種：種下期許', '播種：設定密碼', '種好了'][n];
-  const f = { 1: 'fCode', 2: 'fName', 3: 'fWish', 4: 'fPw' }[n];
-  if (f) setTimeout(() => $(f).focus(), 50);
+  const f = { 1: 'fCode', 2: 'fName', 3: 'fWish', 4: 'fPw' }[n]; if (f) setTimeout(() => $(f).focus(), 50);
 }
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showStep(step - 1));
 $('btnPlant').onclick = () => {
-  if (!field) { toast(ERR.no_field); return; }
-  if (!field.plant_open) { toast(ERR.closed); return; }
-  ['e1', 'e2', 'e3', 'e4'].forEach(e => $(e).textContent = '');
-  $('fPw').value = ''; $('fPw2').value = '';
+  if (!field) return toast(ERR.no_field);
+  if (!field.plant_open) return toast(ERR.closed);
+  ['e1', 'e2', 'e3', 'e4'].forEach(e => $(e).textContent = ''); $('fPw').value = ''; $('fPw2').value = '';
   showStep(1); open('mPlant');
 };
-$('mPlant').querySelector('[data-close]').onclick = () => close('mPlant');
 $('n1').onclick = async () => {
   const code = $('fCode').value.trim();
-  if (code.length < 4) { $('e1').textContent = '請輸入小米種子碼。'; return; }
+  if (code.length < 4) return $('e1').textContent = '請輸入小米種子碼。';
   $('n1').disabled = true;
   try { const r = await rpc('mf_check_code', { p_code: code }); if (!r.ok) { $('e1').textContent = ERR[r.error] || ERR.net; return; } showStep(2); }
-  catch (e) { $('e1').textContent = ERR.net; }
-  finally { $('n1').disabled = false; }
+  catch (e) { $('e1').textContent = ERR.net; } finally { $('n1').disabled = false; }
 };
 const GROUP = { student: ['年級班級', '例如：七年級'], staff: ['處室或職稱（可不填）', '例如：教務處'], alumni: ['哪一年畢業', '例如：110 年畢業'] };
 document.querySelectorAll('#fRoles input').forEach(r => r.onchange = () => {
-  role = r.value;
-  document.querySelectorAll('#fRoles label').forEach(l => l.classList.toggle('on', l.contains(r) && r.checked));
+  role = r.value; document.querySelectorAll('#fRoles label').forEach(l => l.classList.toggle('on', l.contains(r) && r.checked));
   $('fGroupLab').textContent = GROUP[role][0]; $('fGroup').placeholder = GROUP[role][1];
 });
 $('n2').onclick = () => {
-  if (!$('fName').value.trim()) { $('e2').textContent = '請填寫姓名。'; return; }
-  if (!role) { $('e2').textContent = '請選擇身分。'; return; }
-  if (role !== 'staff' && !$('fGroup').value.trim()) { $('e2').textContent = '請填寫' + GROUP[role][0] + '。'; return; }
+  if (!$('fName').value.trim()) return $('e2').textContent = '請填寫姓名。';
+  if (!role) return $('e2').textContent = '請選擇身分。';
+  if (role !== 'staff' && !$('fGroup').value.trim()) return $('e2').textContent = '請填寫' + GROUP[role][0] + '。';
   $('e2').textContent = ''; showStep(3);
 };
 $('fWish').oninput = () => { $('cw').textContent = $('fWish').value.length; $('e3').textContent = ''; };
 $('fHabit').oninput = () => { $('ch').textContent = $('fHabit').value.length; $('e3').textContent = ''; };
 $('n3').onclick = () => {
-  const w = $('fWish').value.trim(), h = $('fHabit').value.trim();
-  if (w.length < 2) { $('e3').textContent = '請寫下你想成為怎樣的人。'; return; }
-  if (h.length < 2) { $('e3').textContent = '請寫下你要培養的一個習慣。'; return; }
+  if ($('fWish').value.trim().length < 2) return $('e3').textContent = '請寫下你想成為怎樣的人。';
+  if ($('fHabit').value.trim().length < 2) return $('e3').textContent = '請寫下你要培養的一個習慣。';
   showStep(4);
 };
 $('n4').onclick = async () => {
   const pw = $('fPw').value;
-  if (pw.length < 4 || pw.length > 20) { $('e4').textContent = ERR.bad_password; return; }
-  if (pw !== $('fPw2').value) { $('e4').textContent = '兩次輸入的密碼不一樣。'; return; }
+  if (pw.length < 4 || pw.length > 20) return $('e4').textContent = ERR.bad_password;
+  if (pw !== $('fPw2').value) return $('e4').textContent = '兩次輸入的密碼不一樣。';
   $('n4').disabled = true; $('n4').textContent = '種下中…';
   try {
-    const r = await rpc('mf_plant', { p_code: $('fCode').value, p_name: $('fName').value, p_role: role, p_group: $('fGroup').value,
-      p_wish: $('fWish').value, p_habit: $('fHabit').value, p_password: pw });
+    const r = await rpc('mf_plant', { p_code: $('fCode').value, p_name: $('fName').value, p_role: role, p_group: $('fGroup').value, p_wish: $('fWish').value, p_habit: $('fHabit').value, p_password: pw });
     if (!r.ok) {
       const back = { bad_code: 1, closed: 1, bad_name: 2, bad_role: 2, bad_wish: 3, bad_habit: 3, badword: 3 }[r.error];
       if (back) { showStep(back); $('e' + back).textContent = ERR[r.error]; } else $('e4').textContent = ERR[r.error] || ERR.net;
       return;
     }
     store.set('mf_token', r.token);
-    me = { seq: r.seq, token: r.token, wish: $('fWish').value.trim(), habit: $('fHabit').value.trim(), planted_at: new Date().toISOString() };
-    $('dNo').textContent = account(r.seq);
-    $('dSeq').textContent = `你是這片田的第 ${r.seq} 株小米。`;
-    ['fName', 'fGroup', 'fWish', 'fHabit', 'fPw', 'fPw2'].forEach(f => $(f).value = '');
-    $('cw').textContent = '0'; $('ch').textContent = '0';
+    $('dNo').textContent = account(r.seq); $('dSeq').textContent = `你是這片田的第 ${r.seq} 株小米。`;
+    ['fName', 'fGroup', 'fWish', 'fHabit', 'fPw', 'fPw2'].forEach(f => $(f).value = ''); $('cw').textContent = '0'; $('ch').textContent = '0';
     showStep(5);
-    await load(false);
+    await load(false); await refreshMe();
   } catch (e) { $('e4').textContent = ERR.net; }
   finally { $('n4').disabled = false; $('n4').textContent = '種下小米'; }
 };
 $('dGo').onclick = () => { close('mPlant'); if (me) setTimeout(() => select(me.seq), 200); };
 
-// 登入
-$('btnMine').onclick = () => {
-  if (me) {
-    $('meNo').textContent = account(me.seq);
-    $('meInfo').textContent = `我想成為：${me.wish}　｜　習慣：${me.habit}`;
-    open('mMe');
-  } else { $('eL').textContent = ''; open('mLogin'); setTimeout(() => $('lNo').focus(), 50); }
+$('btnMine').onclick = async () => {
+  if (!me) { $('eL').textContent = ''; open('mLogin'); setTimeout(() => $('lNo').focus(), 50); return; }
+  await refreshMe(); if (me) { renderMe(); open('mMe'); }
 };
 $('lGo').onclick = async () => {
   const seq = parseInt($('lNo').value, 10), pw = $('lPw').value;
-  if (!seq || seq < 1) { $('eL').textContent = '請輸入 trakis 編號的數字。'; return; }
-  if (!pw) { $('eL').textContent = '請輸入密碼。'; return; }
+  if (!seq || seq < 1) return $('eL').textContent = '請輸入 trakis 編號的數字。';
+  if (!pw) return $('eL').textContent = '請輸入密碼。';
   $('lGo').disabled = true;
   try {
     const r = await rpc('mf_login', { p_seq: seq, p_password: pw });
     if (!r.ok) { $('eL').textContent = r.error === 'locked' ? `密碼錯太多次，請 ${r.minutes} 分鐘後再試，或請管理老師重設密碼。` : (ERR[r.error] || ERR.net); return; }
     store.set('mf_token', r.token); $('lPw').value = '';
-    await restoreMe(); close('mLogin');
-    if (me) { toast(`歡迎回來，${account(me.seq)}`); select(me.seq); }
-  } catch (e) { $('eL').textContent = ERR.net; }
-  finally { $('lGo').disabled = false; }
+    await refreshMe(); close('mLogin');
+    if (me) { toast(`歡迎回來，${account(me.seq)}`); renderMe(); open('mMe'); }
+  } catch (e) { $('eL').textContent = ERR.net; } finally { $('lGo').disabled = false; }
 };
 $('lPw').addEventListener('keydown', e => { if (e.key === 'Enter') $('lGo').click(); });
+
+function renderMe() {
+  const st = stageOf(me.tend_count);
+  $('meNo').textContent = `${account(me.seq)}・${STAGES[st]}`;
+  $('meStages').innerHTML = STAGES.map((s, i) => `<div class="${i <= st ? 'on' : ''} ${i === st ? 'now' : ''}"><i></i>${s}</div>`).join('');
+  $('meNext').textContent = st < 4 ? `已經照顧 ${me.tend_count} 次，再照顧 ${STAGE_AT[st + 1] - me.tend_count} 次會長到「${STAGES[st + 1]}」。` : `已經照顧 ${me.tend_count} 次，小米結穗了！`;
+  $('meWish').textContent = me.wish; $('meHabit').textContent = me.habit;
+  const rec = plants.get(me.seq), w = rec ? weedsOf(rec.data) : 0;
+  const s = $('meStatus');
+  if (me.canTend) { s.className = 'status'; s.textContent = w ? `你的小米旁邊長了 ${w} 株雜草，回來照顧吧！` : '可以照顧小米了，回顧一下這兩週的習慣吧。'; }
+  else { s.className = 'status wait'; s.textContent = me.tend_count ? `這次已經照顧好了。下次可以照顧的時間：${fmt(me.can_tend_at)} 之後。` : `剛種下的小米要先讓它長兩週。第一次除草：${fmt(me.can_tend_at)} 之後。`; }
+  $('btnTend').disabled = !me.canTend;
+  $('btnComb').disabled = !(me.canTend && me.can_comb);
+  $('btnComb').querySelector('small').textContent = me.can_comb ? '把期許聚焦得更清楚' : (me.tend_count < 1 ? '先除一次草才能梳苗' : `${fmt(me.comb_at)} 之後可以再梳`);
+  $('mePublic').checked = !!me.logs_public;
+  const unseen = me.helps.filter(h => !h.seen);
+  $('meCheer').innerHTML = me.helps.length ? `<div class="cheer"><b>${unseen.length ? `有 ${unseen.length} 位同伴新幫你拔了草` : `同伴一共幫你拔過 ${me.helps.length} 次草`}</b>` +
+    (unseen.length ? unseen : me.helps.slice(0, 3)).slice(0, 5).map(h => `<div>「${PHRASES[h.phrase] || ''}」<span style="color:var(--ink2);font-size:.85rem">${fmt(h.at)}</span></div>`).join('') + '</div>' : '';
+  if (unseen.length) rpc('mf_seen_helps', { p_token: me.token }).then(() => { me.helps.forEach(h => h.seen = true); me.unseen = 0; updateMark(); }).catch(() => {});
+  $('meLogs').innerHTML = me.logs.length ? me.logs.slice(0, 6).map(logLine).join('') : '<li style="color:var(--ink2)">還沒有紀錄。</li>';
+}
+$('mePublic').onchange = async () => {
+  try { const r = await rpc('mf_set_public', { p_token: me.token, p_public: $('mePublic').checked }); if (r.ok) { me.logs_public = $('mePublic').checked; toast(me.logs_public ? '照顧紀錄已公開' : '照顧紀錄只有自己看得到'); await load(false); } }
+  catch (e) { toast(ERR.net); }
+};
 $('meGo').onclick = () => { close('mMe'); select(me.seq); };
 $('meOut').onclick = async () => {
   try { await rpc('mf_logout', { p_token: me.token }); } catch (e) {}
   store.del('mf_token'); me = null; updateMark(); close('mMe'); closeCard(); toast('已登出');
 };
 
-// 找一株
-$('btnFind').onclick = () => { $('eF').textContent = ''; open('mFind'); setTimeout(() => $('fNo').focus(), 50); };
-$('fGo').onclick = () => {
-  const s = parseInt($('fNo').value, 10);
-  if (!select(s)) { $('eF').textContent = '找不到這個編號的小米。'; return; }
-  close('mFind');
+let tLevel = null, tWeed = '';
+$('tLevel').innerHTML = LEVELS.map((t, i) => `<button data-v="${i}">${t}</button>`).join('');
+$('tWeed').innerHTML = WEEDS.map(t => `<button data-v="${t}">${t}</button>`).join('');
+$('tLevel').onclick = e => { const b = e.target.closest('button'); if (!b) return; tLevel = +b.dataset.v; [...$('tLevel').children].forEach(x => x.classList.toggle('on', x === b)); $('eT').textContent = ''; };
+$('tWeed').onclick = e => { const b = e.target.closest('button'); if (!b) return; tWeed = tWeed === b.dataset.v ? '' : b.dataset.v; [...$('tWeed').children].forEach(x => x.classList.toggle('on', x.dataset.v === tWeed)); $('eT').textContent = ''; };
+$('btnTend').onclick = () => {
+  tLevel = null; tWeed = ''; ['tWeedText', 'tNote'].forEach(i => $(i).value = ''); $('eT').textContent = '';
+  document.querySelectorAll('#tLevel button,#tWeed button').forEach(b => b.classList.remove('on'));
+  close('mMe'); open('mTend');
 };
-$('fNo').addEventListener('keydown', e => { if (e.key === 'Enter') $('fGo').click(); });
-$('fRand').onclick = () => {
-  const keys = [...plants.keys()];
-  if (!keys.length) { $('eF').textContent = '田裡還沒有小米。'; return; }
-  close('mFind'); select(keys[Math.floor(Math.random() * keys.length)]);
+$('tGo').onclick = async () => {
+  if (tLevel === null) return $('eT').textContent = '請選一個最接近的情況。';
+  const obstacle = $('tWeedText').value.trim() || tWeed;
+  if (!obstacle) return $('eT').textContent = '請選一株雜草，或自己寫。';
+  $('tGo').disabled = true;
+  try {
+    const r = await rpc('mf_tend', { p_token: me.token, p_level: tLevel, p_obstacle: obstacle, p_note: $('tNote').value });
+    if (!r.ok) { $('eT').textContent = r.error === 'too_soon' ? `下次可以照顧的時間：${fmt(r.can_tend_at)} 之後。` : (ERR[r.error] || ERR.net); return; }
+    close('mTend'); await afterCare('除草完成，小米又長大了一點。');
+  } catch (e) { $('eT').textContent = ERR.net; } finally { $('tGo').disabled = false; }
 };
-
-/* ========== 迴圈 ========== */
-function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
-  camera.fov = camera.aspect < 0.8 ? 55 : 42;
-  camera.updateProjectionMatrix();
+$('btnComb').onclick = () => { $('bWish').value = me.wish; $('bHabit').value = me.habit; $('bNote').value = ''; $('eB').textContent = ''; close('mMe'); open('mComb'); };
+$('bGo').onclick = async () => {
+  if ($('bWish').value.trim().length < 2) return $('eB').textContent = ERR.bad_wish;
+  if ($('bHabit').value.trim().length < 2) return $('eB').textContent = ERR.bad_habit;
+  $('bGo').disabled = true;
+  try {
+    const r = await rpc('mf_comb', { p_token: me.token, p_wish: $('bWish').value, p_habit: $('bHabit').value, p_note: $('bNote').value });
+    if (!r.ok) { $('eB').textContent = r.error === 'too_soon' ? `下次可以照顧的時間：${fmt(r.can_tend_at)} 之後。` : (ERR[r.error] || ERR.net); return; }
+    close('mComb'); await afterCare('梳苗完成，小米站得更穩了。');
+  } catch (e) { $('eB').textContent = ERR.net; } finally { $('bGo').disabled = false; }
+};
+async function afterCare(msg) {
+  const rec = plants.get(me.seq);
+  if (rec) burst(rec.holder.position, weedBitMat);
+  await load(false); await refreshMe();
+  toast(msg); select(me.seq);
 }
-addEventListener('resize', resize); resize();
 
+$('btnFind').onclick = () => { $('eF').textContent = ''; open('mFind'); setTimeout(() => $('fNo').focus(), 50); };
+$('fGo').onclick = () => { const s = parseInt($('fNo').value, 10); if (!select(s)) return $('eF').textContent = '找不到這個編號的小米。'; close('mFind'); };
+$('fNo').addEventListener('keydown', e => { if (e.key === 'Enter') $('fGo').click(); });
+$('fRand').onclick = () => { const k = [...plants.keys()]; if (!k.length) return $('eF').textContent = '田裡還沒有小米。'; close('mFind'); select(k[Math.floor(Math.random() * k.length)]); };
+
+/* ===== 迴圈 ===== */
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.8 ? 55 : 42; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, now = performance.now();
   plants.forEach(p => {
-    p.mesh.rotation.z = Math.sin(t * 1.2 + p.phase) * 0.045;
-    p.mesh.rotation.x = Math.cos(t * 0.9 + p.phase) * 0.03;
-    if (p.born) {
-      const k = Math.min(1, (now - p.born) / 1100), e = 1 - Math.pow(1 - k, 3);
-      p.mesh.scale.setScalar(p.mesh.userData.base * (e + Math.sin(k * Math.PI) * 0.15));
-      if (k >= 1) { p.born = 0; p.mesh.scale.setScalar(p.mesh.userData.base); }
-    }
+    p.mesh.rotation.z = Math.sin(t * 1.2 + p.phase) * 0.045; p.mesh.rotation.x = Math.cos(t * 0.9 + p.phase) * 0.03;
+    if (p.born) { const k = Math.min(1, (now - p.born) / 1100), e = 1 - Math.pow(1 - k, 3); p.mesh.scale.setScalar(p.mesh.userData.base * (e + Math.sin(k * Math.PI) * 0.15)); if (k >= 1) { p.born = 0; p.mesh.scale.setScalar(p.mesh.userData.base); } }
   });
-  for (let i = bursts.length - 1; i >= 0; i--) {
-    const b = bursts[i]; b.userData.t += dt;
-    b.userData.v.y -= 9 * dt; b.position.addScaledVector(b.userData.v, dt);
-    if (b.userData.t > 0.9) { scene.remove(b); bursts.splice(i, 1); }
-  }
-  if (mark.visible) { mark.rotation.y += dt * 1.5; const p = plants.get(me.seq); if (p) mark.position.y = p.mesh.position.y + 2.2 + Math.sin(t * 2) * 0.15; }
+  for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i]; b.userData.t += dt; b.userData.v.y -= 9 * dt; b.position.addScaledVector(b.userData.v, dt); if (b.userData.t > 0.9) { scene.remove(b); bursts.splice(i, 1); } }
+  if (mark.visible) { const p = plants.get(me && me.seq); if (p) { const h = [1.4, 2.2, 3.4, 4.3, 4.4][p.stage]; mark.position.set(p.holder.position.x, h + Math.sin(t * 2) * 0.15, p.holder.position.z); mark.rotation.y += dt * 1.5; } }
   if (ring.visible) ring.material.opacity = 0.6 + Math.sin(t * 3) * 0.3;
-  clouds.forEach((c, i) => { c.position.x += dt * (0.6 + i * 0.1); if (c.position.x > 220) c.position.x = -220; });
-  if (fly) {
-    fly.t = Math.min(1, fly.t + dt / 1.2);
-    const e = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - Math.pow(-2 * fly.t + 2, 3) / 2;
-    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
-    if (fly.t >= 1) fly = null;
-  }
-  // 目標點限制在田的範圍
-  const n = Math.max(builtTerraces, 4);
-  controls.target.x = THREE.MathUtils.clamp(controls.target.x, -16, 16);
-  controls.target.z = THREE.MathUtils.clamp(controls.target.z, -(n - 1) * TER_DEPTH - 4, 8);
-  controls.target.y = THREE.MathUtils.clamp(controls.target.y, -0.5, (n - 1) * TER_STEP + 3);
-  controls.update();
-  renderer.render(scene, camera);
+  clouds.forEach((c, i) => { c.position.x += dt * (0.6 + i * 0.1); if (c.position.x > 260) c.position.x = -260; });
+  if (fly) { fly.t = Math.min(1, fly.t + dt / 1.2); const e = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - Math.pow(-2 * fly.t + 2, 3) / 2; camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.t >= 1) fly = null; }
+  const n = Math.max(builtStrips, 3);
+  controls.target.x = THREE.MathUtils.clamp(controls.target.x, -20, 20);
+  controls.target.z = THREE.MathUtils.clamp(controls.target.z, FIELD_Z0 - 12, stripZ(n - 1) + 6);
+  controls.target.y = THREE.MathUtils.clamp(controls.target.y, -1, 6);
+  controls.update(); renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-
 (async function start() {
   frame();
   await load(true);
   $('loading').style.display = 'none';
-  await restoreMe();
+  await refreshMe();
   setInterval(() => { if (!document.hidden) load(false); }, 30000);
 })();
-window.__mf = { plants, select, plotPos, scene, camera, controls, renderer };
+window.__mf = { plants, select, plotPos, scene, camera, controls, renderer, get me() { return me; } };
 </script>
 </body>
 </html>

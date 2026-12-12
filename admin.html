@@ -110,7 +110,7 @@ td.ops{white-space:nowrap}
         <button onclick="print()">列印名單</button>
       </div>
       <div class="tbl"><table>
-        <thead><tr><th>編號</th><th>姓名</th><th>身分</th><th>我想成為</th><th>習慣</th><th>種下時間</th><th class="ops">管理</th></tr></thead>
+        <thead><tr><th>編號</th><th>姓名</th><th>身分</th><th>我想成為</th><th>習慣</th><th>種下時間</th><th>照顧</th><th class="ops">管理</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
     </div>
@@ -164,9 +164,11 @@ function drawRows() {
     return `<tr class="${p.hidden ? 'hid' : ''}"><td class="no">${acct(p.seq)}</td><td>${esc(p.name)}</td>
       <td><span class="tag">${ROLE[p.role] || ''}</span> ${esc(p.group)}</td><td>${esc(p.wish)}</td><td>${esc(p.habit)}</td>
       <td>${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</td>
+      <td>${p.tend_count} 次${p.last_tended_at ? `<br><small class="hint">最近 ${new Date(p.last_tended_at).getMonth() + 1}/${new Date(p.last_tended_at).getDate()}</small>` : ''}</td>
       <td class="ops">${p.hidden ? `<button class="small" data-act="show" data-id="${p.id}">復原</button>` : `<button class="small danger" data-act="hide" data-id="${p.id}">刪除</button>`}
-      <button class="small" data-act="pw" data-id="${p.id}" data-seq="${p.seq}">重設密碼</button></td></tr>`;
-  }).join('') || '<tr><td colspan="7" class="hint">還沒有小米。</td></tr>';
+      <button class="small" data-act="pw" data-id="${p.id}" data-seq="${p.seq}">重設密碼</button>
+      <button class="small" data-act="shift" data-id="${p.id}" data-seq="${p.seq}" title="測試用：讓這株小米的時間往前推 14 天">快轉 14 天</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="hint">還沒有小米。</td></tr>';
 }
 $('rows').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -176,6 +178,9 @@ $('rows').addEventListener('click', async e => {
     await rpc('mf_admin_hide', { p_token: token, p_id: id, p_hidden: true });
   } else if (b.dataset.act === 'show') {
     await rpc('mf_admin_hide', { p_token: token, p_id: id, p_hidden: false });
+  } else if (b.dataset.act === 'shift') {
+    if (!confirm(`測試用：把 ${acct(b.dataset.seq)} 的種下與照顧時間都往前推 14 天，這樣就能馬上試除草、看雜草。正式使用時請不要按。確定嗎？`)) return;
+    await rpc('mf_admin_shift', { p_token: token, p_id: id, p_days: 14 });
   } else {
     const pw = prompt(`幫 ${acct(b.dataset.seq)} 設一組新密碼（4 到 20 個字），再告訴主人：`);
     if (pw === null) return;
