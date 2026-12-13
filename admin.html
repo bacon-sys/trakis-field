@@ -249,6 +249,8 @@ function harvestCardHTML(c) {
 
 const md = d => { d = new Date(d); return `${d.getMonth() + 1}/${d.getDate()}`; };
 const isAdmin = () => data && data.role === 'admin';
+// 「快轉 14 天」只在網址加 ?test=1 時出現，避免正式使用時誤按
+const TEST = new URLSearchParams(location.search).get('test') === '1';
 function idleDays(p) { const now = data.now ? new Date(data.now) : new Date(); return Math.floor((now - new Date(p.last_tended_at || p.planted_at)) / 864e5); }
 function show(v) { ['vSetup', 'vLogin', 'vMain'].forEach(x => $(x).hidden = x !== v); $('out').hidden = v !== 'vMain'; }
 
@@ -315,7 +317,7 @@ function drawRows() {
       <td><span class="hint">被幫 ${p.helped || 0}<br>幫人 ${p.helped_others || 0}</span></td>
       <td class="ops">${admin ? `${p.hidden ? `<button class="small" data-act="show" data-id="${p.id}">復原</button>` : `<button class="small danger" data-act="hide" data-id="${p.id}">刪除</button>`}
         <button class="small" data-act="pw" data-id="${p.id}" data-seq="${p.seq}">重設密碼</button>
-        <button class="small" data-act="shift" data-id="${p.id}" data-seq="${p.seq}" title="測試用">快轉 14 天</button>` : '<span class="hint">—</span>'}</td></tr>`;
+        ${TEST ? `<button class="small" data-act="shift" data-id="${p.id}" data-seq="${p.seq}" title="測試用">快轉 14 天</button>` : ''}` : '<span class="hint">—</span>'}</td></tr>`;
   }).join('') || '<tr><td colspan="8" class="hint">沒有符合的小米。</td></tr>';
 }
 function drawReports() {

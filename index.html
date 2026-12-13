@@ -86,7 +86,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .tog input{opacity:0;width:0;height:0}
 .tog span{position:absolute;inset:0;background:#d8ccb7;border-radius:15px;transition:.2s;cursor:pointer}
 .tog span::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-.tog input:checked+span{background:var(--green)}.tog input:checked+span::before{transform:translateX(24px)}
+.tog input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}.tog input:checked+span{background:var(--green)}.tog input:checked+span::before{transform:translateX(24px)}
 .cheer{background:#fdf3dc;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.95rem;line-height:1.7}
 .cheer b{color:#7a4b12}
 .toast{position:fixed;z-index:12;left:50%;top:84px;transform:translateX(-50%);background:var(--black);color:#fff;border-radius:12px;padding:10px 18px;font-size:.95rem;display:none;max-width:calc(100% - 32px);text-align:center}
@@ -803,7 +803,7 @@ canvas.addEventListener('pointerup', e => {
   if (hit) select(hit.object.userData.seq, false); else closeCard();
 });
 
-let selected = null, field = null, me = null, lastYears = [];
+let selected = null, field = null, me = null, lastYears = [], netDown = false;
 function select(seq, doFly = true) {
   const p = plants.get(seq); if (!p) return false;
   if (grab && grab.seq !== seq) grab = null;
@@ -836,7 +836,7 @@ function renderCard() {
       PHRASES.map((t, i) => `<button data-ph="${i}">${t}</button>`).join('') + '</div><div class="err" id="eH"></div>';
     return;
   }
-  if (mine) h.innerHTML = `<div class="tip">${me.canTend ? '點小米旁邊的雜草，開始除草。' : `下次可以除草：${fmt(me.can_tend_at)} 之後。`}</div>`;
+  if (mine) h.innerHTML = `<div class="tip">${me.canTend ? '點小米旁邊的雜草，開始除草。' : `下次可以除草：${fmtT(me.can_tend_at)} 之後。`}</div>`;
   else if (!me) h.innerHTML = '<div class="tip">登入後，點小米旁邊的雜草，就能幫忙拔草、留一句鼓勵。</div>';
   else h.innerHTML = '<div class="tip">點小米旁邊的雜草，幫它拔起來。</div>';
 }
@@ -857,7 +857,7 @@ function tapWeed(seq, clump) {
   if (selected !== seq) select(seq, false);
   if (!me) { toast('登入後才能幫忙拔草'); return; }
   if (me.seq === seq) {
-    if (!me.canTend) { toast(`下次可以除草：${fmt(me.can_tend_at)} 之後`); return; }
+    if (!me.canTend) { toast(`下次可以除草：${fmtT(me.can_tend_at)} 之後`); return; }
     $('btnTend').click(); return;
   }
   grab = { seq, clump, t0: performance.now() };
@@ -869,7 +869,7 @@ $('cHelp').addEventListener('click', async e => {
   const seq = grab.seq, clump = grab.clump; b.disabled = true;
   try {
     const r = await rpc('mf_help', { p_token: me.token, p_seq: seq, p_phrase: +b.dataset.ph });
-    if (!r.ok) { $('eH').textContent = ERR[r.error] || ERR.net; grab = null; return; }
+    if (!r.ok) { grab = null; renderCard(); $('cHelp').insertAdjacentHTML('beforeend', `<div class="err">${ERR[r.error] || ERR.net}</div>`); return; }
     const p = plants.get(seq); p.data.helped = (p.data.helped || 0) + 1;
     grab = null; pullClump(p, clump); renderCard();
     toast('你幫這株小米拔起了一株草');
@@ -896,9 +896,9 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display
 async function load(first) {
   let res;
   try { res = await rpc('mf_field', viewYear ? { p_year: viewYear } : {}); }
-  catch (e) { if (first) { buildField(3); notice('連不上小米田資料庫，畫面上的小米暫時看不到。請檢查網路，稍後再重新整理。'); } return; }
+  catch (e) { netDown = true; if (first) { buildField(3); notice('連不上小米田資料庫，畫面上的小米暫時看不到。請檢查網路，稍後再重新整理。'); } return; }
   if (!res.ok) { if (first) { buildField(3); notice('小米田還在整地中，管理老師完成設定後就可以播種。'); } return; }
-  notice('');
+  notice(''); netDown = false;
   if (res.now) timeOffset = new Date(res.now).getTime() - Date.now();
   field = res.field; field.status = field.status || 'growing'; $('fieldName').textContent = field.name;
   readOnly = !field.is_current || field.status === 'closed';
@@ -948,7 +948,7 @@ function showStep(n) {
 }
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showStep(step - 1));
 $('btnPlant').onclick = () => {
-  if (!field) return toast(ERR.no_field);
+  if (!field) return toast(netDown ? ERR.net : ERR.no_field);
   if (!field.plant_open) return toast(ERR.closed);
   ['e1', 'e2', 'e3', 'e4'].forEach(e => $(e).textContent = ''); $('fPw').value = ''; $('fPw2').value = '';
   showStep(1); open('mPlant');
@@ -1331,11 +1331,11 @@ function spawnBird() {
   Object.assign(b, { rec, from, to, state: 'in', t: 0, dur: 3 + Math.random() * 1.5, life: 30 + Math.random() * 30 });
   b.hit.userData.bird = b; birds.push(b);
 }
-function shoo(b) {
+function shoo(b, byUser = false) {
   if (b.state === 'out') return;
   b.state = 'out'; b.t = 0; b.from = b.g.position.clone();
   const a = Math.random() * Math.PI * 2; b.to = b.from.clone().add(new THREE.Vector3(Math.cos(a) * 50, 25, Math.sin(a) * 50)); b.dur = 2.5;
-  pendingShoo++;
+  if (byUser) pendingShoo++;   // 小鳥自己飛走不算「趕走」
 }
 function removeBird(b) { scene.remove(b.g); const i = birds.indexOf(b); if (i >= 0) birds.splice(i, 1); }
 let pendingShoo = 0, birdTimer = 8;
@@ -1346,10 +1346,10 @@ setInterval(async () => {
 }, 3000);
 function tapScene(rx) {
   const bh = rx.intersectObjects(birds.map(b => b.hit))[0];
-  if (bh) { shoo(bh.object.userData.bird); Sound.on && Sound.init() && Sound.tone(Sound.ctx.currentTime, 3200, 4200, 0.06, 0.05); toast('小鳥飛走了！'); return true; }
+  if (bh) { shoo(bh.object.userData.bird, true); Sound.on && Sound.init() && Sound.tone(Sound.ctx.currentTime, 3200, 4200, 0.06, 0.05); toast('小鳥飛走了！'); return true; }
   if (rx.intersectObject(scarer.userData.hit)[0]) {
     Sound.knock(); scarer.userData.swing = 1;
-    const n = birds.filter(b => b.state !== 'out').length; birds.forEach(shoo);
+    const n = birds.filter(b => b.state !== 'out').length; birds.forEach(b => shoo(b, true));
     toast(n ? `叩叩叩！趕走了 ${n} 隻鳥` : '叩叩叩！竹製趕鳥器響了。小米結穗時，小鳥會飛來吃，記得來趕鳥。');
     return true;
   }
